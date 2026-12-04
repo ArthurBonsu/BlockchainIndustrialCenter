@@ -1,0 +1,43 @@
+{
+  "note": "Figures reported by the related works, copied from the papers. Tag L. They come from other datasets and tasks and are not re-run here.",
+  "works": [
+    {
+      "id": "cosemignn", "short": "CoSemiGNN (Wang et al.)", "venue": "Expert Systems with Applications 298 (2026) 129853",
+      "doi": "10.1016/j.eswa.2025.129853",
+      "dataset": "Elliptic Bitcoin transaction graph, chronological split",
+      "task": "illicit transaction classification, semi-supervised, dynamic graph",
+      "reported": [
+        {"metric": "Illegal F1 (CoSimGNN-E)", "value": 0.8016},
+        {"metric": "Illegal precision (CoSimGNN-E)", "value": 0.9643},
+        {"metric": "Illegal recall (CoSimGNN-E)", "value": 0.7111},
+        {"metric": "Accuracy (CoSimGNN-E)", "value": 0.9847},
+        {"metric": "Best baseline illegal F1 (EvolveGCN-O)", "value": 0.4383}
+      ],
+      "read": "full text, Table 2"
+    },
+    {
+      "id": "htfd", "short": "HTFD (Ntuala et al.)", "venue": "Expert Systems with Applications 299 (2026) 130121",
+      "doi": "10.1016/j.eswa.2025.130121",
+      "dataset": "three Ethereum stablecoin networks (TR, TR2, TR3), plus Bitcoin-Alpha (TR4) and Bitcoin 2011-2013 (TR5)",
+      "task": "fraud detection with dual-layer GNN and economic penalty",
+      "reported": [
+        {"metric": "Precision (TR3)", "value": 0.81},
+        {"metric": "Recall (TR3)", "value": 0.90},
+        {"metric": "F1 (TR3)", "value": 0.85},
+        {"metric": "Accuracy % (TR3)", "value": 96.02},
+        {"metric": "AUC (text, abstract)", "value": "96.02 %"},
+        {"metric": "AUC column of Table 3 (TR3)", "value": 0.95},
+        {"metric": "Throughput change after penalty (TR, TR2, TR3)", "value": "-35.16 %, -49.94 %, -34.83 %"}
+      ],
+      "read": "full text, Tables 3 and 5"
+    },
+    {
+      "id": "hydrotgt", "short": "Hydro-TGT (Feng et al.)", "venue": "Expert Systems with Applications 332 (2027) 133574",
+      "doi": "10.1016/j.eswa.2026.133574",
+      "dataset": "not read",
+      "task": "flow-aware GNN-transformer fraud detection",
+      "reported": [],
+      "read": "title and record only (not read in full)"
+    }
+  ]
+}

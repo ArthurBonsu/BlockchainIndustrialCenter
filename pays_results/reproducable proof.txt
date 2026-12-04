@@ -1,0 +1,29 @@
+PS C:\Users\admin\Documents\Blockchain Multi Industrial Service Center\Blockchain MultiIndustrial Projects\BlockchainIndustrialPlatform>  node test/pays_comparison.js
+Note: pays_validation.json not found in C:\Users\admin\Documents\Blockchain Multi Industrial Service Center\Blockchain MultiIndustrial Projects\BlockchainIndustrialPlatform; the reproduction check is skipped.
+Workload: 1800 transactions ({"legit":1500,"invalidProof":60,"insufficientBalance":60,"sybilBurst":60,"replayPattern":60,"lowRepValidProof":60}); verifier time 17.80 ms
+
+Reproduction check against pays_validation.json (stages.conf.formula.gates), paper split
+gate                       regenerated TPR/FPR/AUC      stored TPR/FPR/AUC
+ZK only                    40.2% / 0.0% / 0.701      n/a
+reputation only            52.3% / 0.0% / 0.736      n/a
+confidence                 58.9% / 1.2% / 0.956      n/a
+ZK gate + confidence       80.4% / 1.2% / 0.972      n/a
+threshold 0.7 (stored: n/a)
+
+Same-workload comparison, 30 random 30/70 splits (mean +/- sd), threshold = 1% of legitimate calibration rows
+method                                                labels  TPR%          FPR%         F1           AUC
+PAYS score, paper weights                             no      57.6+/-4.5  1.4+/-0.8  0.700+/-0.022  0.956+/-0.004
+PAYS: ZK gate, then paper weights                     no      81.9+/-2.1  1.4+/-0.8  0.867+/-0.013  0.973+/-0.004
+PAYS score, fitted weights                            yes     90.9+/-4.6  1.3+/-0.7  0.919+/-0.030  0.973+/-0.007
+PAYS: ZK gate, then fitted weights                    yes     90.9+/-4.6  1.3+/-0.7  0.919+/-0.030  0.973+/-0.007
+Logistic regression on raw features                   yes     99.5+/-1.2  1.3+/-0.6  0.966+/-0.016  0.997+/-0.008
+Neural network (8 hidden units) on raw features       yes     99.5+/-1.1  1.3+/-0.6  0.966+/-0.016  0.997+/-0.008
+Z-score anomaly detector (legitimate history only)    legit   60.9+/-1.9  1.3+/-0.5  0.727+/-0.018  0.850+/-0.008
+
+Label budget (TPR% at the stated FPR%, mean of 20 splits). PAYS paper weights use the fixed threshold 0.7 and no labels.
+PAYS paper weights, ZK gate, threshold 0.7, no labels: TPR 81.2 / FPR 1.1 / F1 0.871
+  36 labelled rows (2% of the data): fitted+ZK 92.4 / 4.9   LR 96.0 / 5.9   NN 96.1 / 6.3
+  89 labelled rows (5% of the data): fitted+ZK 92.7 / 3.0   LR 98.2 / 2.9   NN 98.2 / 2.9
+ 179 labelled rows (10% of the data): fitted+ZK 92.2 / 1.9   LR 98.6 / 1.7   NN 98.6 / 1.7
+ 537 labelled rows (30% of the data): fitted+ZK 90.1 / 1.3   LR 99.9 / 1.3   NN 99.9 / 1.4
+Note: C:\Users\admin\Documents\Blockchain Multi Industrial Service Center\Blockchain MultiIndustrial Projects\BlockchainIndustrialPlatform\test\reported_baselines.json not found; the literature rows are skipped.
