@@ -1,0 +1,38 @@
+{
+  "tag": "S",
+  "note": "seeded simulation of automated transaction behaviour against the paper gate (proof, then confidence > 0.7, paper weights, no training)",
+  "verifyMs": 17.80640000011772,
+  "threshold": 0.7,
+  "perClass": 300,
+  "repeats": 20,
+  "classes": {
+    "burst": {
+      "blocked": 0.9231666666666667,
+      "sd": 0.011671678121651506
+    },
+    "replay": {
+      "blocked": 1,
+      "sd": 0
+    },
+    "forgedProof": {
+      "blocked": 1,
+      "sd": 0
+    },
+    "overdraft": {
+      "blocked": 1,
+      "sd": 0
+    },
+    "throttled": {
+      "blocked": 0.156,
+      "sd": 0.014812670410103729
+    },
+    "fullMimic": {
+      "blocked": 0.002,
+      "sd": 0.002735942272227078
+    }
+  },
+  "legitFalsePositive": {
+    "mean": 0.0116,
+    "sd": 0.0025353639138077587
+  }
+}

@@ -1,0 +1,11 @@
+PS C:\Users\admin\Documents\Blockchain Multi Industrial Service Center\Blockchain MultiIndustrial Projects\BlockchainIndustrialPlatform> node test/pays_agentic.js
+Gate: Groth16 verdict, then confidence > 0.7. 20 seeded repeats, 300 agent transactions per behaviour.
+behaviour        blocked (mean +/- sd)
+burst            92.3% +/- 1.2
+replay           100.0% +/- 0.0
+forgedProof      100.0% +/- 0.0
+overdraft        100.0% +/- 0.0
+throttled        15.6% +/- 1.5
+fullMimic        0.2% +/- 0.3
+legitimate held back  1.2% +/- 0.3
+Wrote C:\Users\admin\Documents\Blockchain Multi Industrial Service Center\Blockchain MultiIndustrial Projects\BlockchainIndustrialPlatform\agentic.json
