@@ -1,0 +1,40 @@
+==============================================================================
+STEP 1 — real data
+==============================================================================
+transactions=5000  qualified_entities=168  period_days=362
+
+==============================================================================
+STEP 2 — real Cox proportional hazards model
+==============================================================================
+High-risk entities flagged: 2 / 168  (concordance=0.981)
+
+==============================================================================
+STEP 3 — calibrated simulated topology + real GNN cascade signal
+==============================================================================
+Flagged (simulation input): 2 entities. Cascade-exposed (Delta U_j > median, excl. flagged): 82
+
+==============================================================================
+STEP 4-6 — real seq2seq LSTM: full AUNet vs temporal-only ("Wu et al. proxy") vs Chen et al. (DTMC) vs naive/moving-average
+==============================================================================
+
+Method                                        h= 1(MAE)  h= 5(MAE)  h= 7(MAE)  h=10(MAE)  h=14(MAE)
+AUNet (ours, +cascade aux)                      0.0274    0.0147    0.0136    0.0130    0.0124
+Wu et al. proxy (temporal-only, same arch)      0.0282    0.0265    0.0298    0.0338    0.0370
+Chen et al. 2026 (DTMC stationary)              0.0542    0.0549    0.0578    0.0611    0.0635
+Naive                                           0.0006    0.0013    0.0042    0.0075    0.0099
+Moving Average                                  0.0003    0.0013    0.0041    0.0073    0.0097
+
+MAE ratio at h=14 (Chen et al. / AUNet): 5.13x
+
+==============================================================================
+STEP 7 — real MC-Dropout Bayesian bounds (N=100 stochastic passes), calibrated with backtested residual variance
+==============================================================================
+MC-Dropout-only interval (epistemic uncertainty alone): half-width=0.0123, coverage=0.0% -- shows dropout alone is over-confident, as expected
+Calibrated interval (dropout + backtested residual variance): half-width=0.0404, coverage=92.9%
+
+==============================================================================
+STEP 8 — disruption-injection Monte Carlo (Decision Layer ON vs OFF)
+==============================================================================
+Decision Layer OFF: mean realized cost/period = 287343817.0111  (+/- 24322284.8993)
+Decision Layer ON : mean realized cost/period = 140268319.5002  (+/- 11557123.5081)
+Realized cost reduction from proactive intervention: 51.2%  (paired t-test p=6.95e-208)
