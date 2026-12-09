@@ -1,0 +1,1096 @@
+% AUNet — Supplementary Material (Version 2)
+% IEEE Transactions on Dependable and Secure Computing
+% Companion to: AUNet_TDSC_Main.tex
+%
+% Contents:
+%  S1. Full Mathematical Preliminaries (8 subsections)
+%  S2. Full Analysis of Transactional Costs (4 subsections)
+%  S3. System Comparison Table
+%  S4. Data Requesting and Response Algorithms (Alg S1, S2)
+%  S5. Setup 1 — Extended Result Figures (Figs S1–S7, Sepolia testnet)
+%  S6. Extended Security Analysis
+%  S7. Complexity Analysis of AUNet Pipeline
+
+\documentclass[10pt,journal,compsoc]{IEEEtran}
+
+\usepackage{amsmath,amssymb,amsfonts,mathtools}
+\usepackage{amsthm}
+\usepackage{graphicx}
+\graphicspath{{python/aunet_figures/}}
+\usepackage{caption}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{enumerate}
+\usepackage{threeparttable}
+\usepackage{placeins}
+\usepackage{stfloats}
+\usepackage{float}
+\makeatletter
+\setlength{\@fptop}{0pt}
+\setlength{\@dblfptop}{0pt}
+\makeatother
+\renewcommand{\dbltopfraction}{0.95}
+\renewcommand{\dblfloatpagefraction}{0.85}
+\setcounter{dbltopnumber}{6}
+\setcounter{topnumber}{6}
+\setcounter{bottomnumber}{4}
+\setcounter{totalnumber}{8}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.1}
+\setlength{\floatsep}{6pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{8pt plus 2pt minus 4pt}
+\setlength{\intextsep}{6pt plus 2pt minus 2pt}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{definition}{Definition}
+\DeclareMathOperator*{\argmax}{argmax}
+\hyphenation{op-tical net-works semi-conduc-tor block-chain}
+
+\begin{document}
+
+\title{Supplementary Material for:\\
+``AUNet: An AI-Driven Uncertainty Network for Dependable\\
+Distributed Blockchain Transaction Systems''}
+
+\author{
+Bonsu~Adjei-Arthur,~\IEEEmembership{},
+Daniel~Adu~Worae,~\IEEEmembership{},
+Elvis~Yeboah-Duako,~\IEEEmembership{},
+Gyarteng~Emmanuel~Sarpong~Addai,~\IEEEmembership{},
+Chiagoziem~C.~Ukwuoma,~\IEEEmembership{Member,~IEEE},
+Abena~Achiaa~Atwereboannah,~\IEEEmembership{Member,~IEEE},
+Isaac~Osei~Nyantakyi,~\IEEEmembership{},
+and~Samuel~Akwasi~Danso,~\IEEEmembership{}
+
+\thanks{Bonsu Adjei-Arthur (badjei-arthur@gctu.edu.gh) is with the Department of Computer Engineering, Ghana Communication Technology University, Accra, Ghana, and is an Adjunct Faculty member at Ashesi University, Berekuso, Ghana.}
+
+\thanks{Elvis Yeboah-Duako (yeboahduako770@gmail.com) is with the School of Computer Science and Engineering (School of Cyber Security), University of Electronic Science and Technology of China (UESTC), Chengdu, Sichuan 611731, China.}
+
+\thanks{Daniel Adu Worae (dworae@nd.edu) is with the Department of Computer Science and Engineering, University of Notre Dame, Notre Dame, IN 46556, USA.}
+
+\thanks{Gyarteng Emmanuel Sarpong Addai (gyarteng@std.uestc.edu.cn) is with the School of Information and Communication Engineering, University of Electronic Science and Technology of China (UESTC), Sichuan 611731, China.}
+
+\thanks{Chiagoziem C. Ukwuoma (chiagoziem.chima@zy.cdut.edu.cn) is with the School of International Education, Sino-British Collaborative Education, Chengdu University of Technology, Sichuan, China.}
+
+\thanks{Abena Achiaa Atwereboannah (atwereboannah@gmail.com) is with Chengdu University of Technology, Chengdu, Sichuan, China.}
+
+\thanks{Isaac Osei Nyantakyi (inyantakyi@gctu.edu.gh) and Samuel Akwasi Danso (sdanso@gctu.edu.gh) are with the Department of Computer Engineering, Ghana Communication Technology University, Accra, Ghana.}
+
+\thanks{Corresponding author: Bonsu Adjei-Arthur (badjei-arthur@gctu.edu.gh).}
+}
+
+\maketitle
+
+\begin{abstract}
+This document provides material that extends the 12-page main paper:
+(S1)~full mathematical derivations for all eight Preliminaries subsections;
+(S2)~full Analysis of Transactional Costs with complete subsections and equations;
+(S3)~comparison table between the proposed framework and Wang et al.'s;
+(S4)~Data Requesting and Data Response algorithms (Alg.~S1 and S2);
+(S5)~seven extended result figures from Setup~1 (Sepolia testnet) with
+discussion;
+(S6)~extended security analysis covering five attack vectors in detail;
+(S7)~computational complexity analysis of each AUNet pipeline stage.
+All section, equation, figure, table, and algorithm labels are prefixed
+with ``S'' to prevent conflicts with the main paper.
+\end{abstract}
+
+% ─── S1. FULL MATHEMATICAL PRELIMINARIES ─────────────────────────────────────
+\section{Full Mathematical Preliminaries}
+\label{sec:S_prelim}
+
+This section provides the complete derivations for all models used in
+AUNet. The main paper presents condensed versions; full proofs and
+derivations are given here.
+
+\subsection{Change in Relationship Cost}
+\label{sec:S_cost}
+
+In employment relationships governed by contract theory, agents must act
+under uncertainty before the principal can provide guidance on the
+appropriate action $a$, even under an enforceable contract $C$ \cite{b5}.
+Consider an agent facing multiple requests $s \in S$ where
+$S = \{\{s^1,s^2,\ldots,s^k\} \mid s^1+\cdots+s^k \leq T\}$
+and $T$ is the total response time budget. Cost functions are
+$c(s,(\alpha,\beta)) = \sum_{i=1}^k s^i/\beta^i$
+and the relational benefit is $\beta(s,\alpha) = \alpha^T s$.
+A key aspect involves the agent's allocation of effort among tasks based on
+costs and benefits $(\alpha,\beta)$ as random variables with discrete values.
+The agent's achieved payoff under uncertainty $p(\alpha,\beta)$ is:
+\begin{multline}\tag{S1}
+U_A(S_q) = E[\alpha\beta(s_q,\omega)] - C(s_q) - p \\
+= E[\max\{\beta^0,\beta,\beta\}] - kC(s_q) - p.
+\end{multline}
+
+\subsection{Contractual Uncertainty}
+\label{sec:S_contract}
+
+On the blockchain, all transactions are monitorable, allowing uncertainty
+to be measured ex-post. Let an entity's generated value be
+$V = \alpha\beta(s_q,\omega)$ with uncertain component
+$k(\omega) = \alpha\beta(s_q,\omega) - \alpha\beta^0$.
+Efficient breach between entities $E_i$ and $E_j$ occurs when conditions
+approach negativity; performance remains efficient if $k(\omega)>0$
+\cite{b6}. Setting expected breach outcome
+$k = E(\max_0\{k(\omega)\}) > 0$, the payoff under first-refusal rights is:
+\begin{equation}\tag{S2}
+U_A(S_q) = E[\max(\beta^0(s_q,\omega),\beta(s_q,\omega))] - kC(s_q) - p.
+\end{equation}
+
+\subsection{Single and Batch Transactions}
+\label{sec:S_batch}
+
+Consider a two-stage transaction path where processing occurs at
+$\text{stage}_1$ rather than $\text{stage}_2$.
+We introduce disruption probability $(\alpha,\beta)$ between
+requester $\Lambda$ and responder $\Gamma$, with demand following
+$\mathcal{N}(\mu,\sigma^2)$.
+Two disruption types are distinguished:
+$\Theta$ (request uncertainty) and $\Delta$ (response uncertainty).
+The level of uncertainty $\partial$ for either type is:
+\begin{equation}\tag{S3}
+\partial = P(B_i\beta) = \frac{\alpha}{\alpha+\beta}.
+\end{equation}
+
+\subsection{Two-State Markov Chain Disruption Model}
+\label{sec:S_markov}
+
+Provider availability is modelled as a discrete-time two-state Markov
+chain with states $X$ (operational) and $Y$ (disrupted):
+\begin{equation}\tag{S4}
+P = \begin{pmatrix} 1-\beta & \beta \\ \alpha & 1-\alpha \end{pmatrix},
+\end{equation}
+where $\beta$ is the failure probability and $\alpha$ the recovery
+probability. The unique stationary distribution $\boldsymbol{\pi}P
+= \boldsymbol{\pi}$ gives:
+\begin{equation}\tag{S5}
+\pi_X = \frac{\alpha}{\alpha+\beta}, \qquad
+\pi_Y = \frac{\beta}{\alpha+\beta}.
+\end{equation}
+Failure and recovery sojourn times follow geometric distributions with
+means $1/\beta$ and $1/\alpha$ respectively \cite{b16}. For a network of
+$|V|$ independent providers, the probability that exactly $k$ nodes are
+simultaneously disrupted at any period follows
+$\text{Binomial}(|V|,\pi_Y)$, which governs the multi-party redundancy
+argument. A constant hazard $h_i(t) = \beta$ in the Cox model recovers
+exactly the geometric sojourn distribution of the Markov chain, confirming
+survival analysis is a strict generalisation.
+
+\subsection{Stochastic Demand Model and Newsvendor Cost Structure}
+\label{sec:S_newsvendor}
+
+Under scenario $\Theta$, per-period demand $D\!\sim\!\mathcal{N}(\mu,\sigma^2)$.
+A provider selects stocking level $S$ before demand is realised, incurring:
+\begin{itemize}
+  \item $h$: data retention cost per unit held beyond requests;
+  \item $m$: temporal unavailability cost per unit of unmet demand;
+  \item $\varrho$: fixed request cost per transaction batch.
+\end{itemize}
+Expected total cost:
+\begin{equation}\tag{S6}
+C(S) = h\cdot\mathbb{E}[\max(S-D,0)] + m\cdot\mathbb{E}[\max(D-S,0)].
+\end{equation}
+Minimising over $S$ gives the critical ratio $F(S^*) = m/(m+h)$:
+\begin{equation}\tag{S7}
+S^* = \mu + \sigma\,\Phi^{-1}\!\left(\frac{m}{m+h}\right),
+\end{equation}
+\begin{equation}\tag{S8}
+E[C(S^*)] = (h+m)\,\sigma\,\phi\!\left(\Phi^{-1}\!\left(\frac{m}{m+h}\right)\right).
+\end{equation}
+For the Mainnet validation, $h = 0.10\mu_{\text{fee}}$ and
+$m = 0.25\mu_{\text{fee}}$ are used as proxies. Under risk-pooling over
+$N$ entities, $\sigma_N = \sigma/\sqrt{N}$, so
+$E[C_N] = E[C_1]/\sqrt{N}$ (Theorem~3, main paper).
+
+\subsection{Graph Neural Networks for Network Topology Modelling}
+\label{sec:S_gnn}
+
+AUNet encodes the transaction network as directed graph $G=(V,E)$ where
+node features $\mathbf{x}_i = [R_i,A_i,\text{MonitorState}_i]$.
+At layer $l$:
+\begin{equation}\tag{S9}
+\mathbf{h}_i^{(l+1)} = \sigma\!\left(
+\mathbf{W}^{(l)}\,\text{AGG}\!\left(\{\mathbf{h}_j^{(l)}:j\in\mathcal{N}(i)\}\right)
++ \mathbf{b}^{(l)}\right),
+\end{equation}
+where $\mathbf{W}^{(l)}\in\mathbb{R}^{d'\times d}$ is a learnable weight
+matrix, $\mathbf{b}^{(l)}\in\mathbb{R}^{d'}$ is a bias, AGG is a
+permutation-invariant aggregation (mean or sum), and $\sigma$ is a
+nonlinear activation. The final-layer embedding $\mathbf{h}_i^{(L)}$
+encodes each node's structural position and aggregated neighbourhood state,
+enabling AUNet to capture how disruptions at one node propagate through
+the request-response graph to affect $U_{\text{net}}$.
+
+\subsection{Sequential Modelling of Transaction History}
+\label{sec:S_lstm}
+
+At each time step $t$, input $\mathbf{x}_t$ concatenates batch ID,
+request type, latency, node status, and oracle fee. The LSTM updates:
+\begin{align}\tag{S10}
+\mathbf{f}_t &= \sigma_g(\mathbf{W}_f\mathbf{x}_t+\mathbf{U}_f\mathbf{h}_{t-1}+\mathbf{b}_f), \\
+\mathbf{i}_t &= \sigma_g(\mathbf{W}_i\mathbf{x}_t+\mathbf{U}_i\mathbf{h}_{t-1}+\mathbf{b}_i), \\
+\mathbf{o}_t &= \sigma_g(\mathbf{W}_o\mathbf{x}_t+\mathbf{U}_o\mathbf{h}_{t-1}+\mathbf{b}_o), \\
+\tilde{\mathbf{c}}_t &= \sigma_c(\mathbf{W}_c\mathbf{x}_t+\mathbf{U}_c\mathbf{h}_{t-1}+\mathbf{b}_c), \\
+\mathbf{c}_t &= \mathbf{f}_t\odot\mathbf{c}_{t-1}+\mathbf{i}_t\odot\tilde{\mathbf{c}}_t, \\
+\mathbf{h}_t &= \mathbf{o}_t\odot\sigma_c(\mathbf{c}_t).
+\end{align}
+Where transaction sequences exhibit strong local periodicity, a Temporal
+Convolutional Network (TCN) can replace the LSTM, applying dilated causal
+convolutions for comparable accuracy with lower sequential compute cost.
+
+\subsection{Bayesian Uncertainty Quantification}
+\label{sec:S_bayes}
+
+By Bayes' theorem, the predictive distribution over future uncertainty at
+horizon $T+\Delta t$ is:
+\begin{equation}\tag{S11}
+p(\hat{U}_{\text{future}}\mid\mathcal{D}_{1:T}) =
+\int p(\hat{U}\mid\boldsymbol{\theta})\,
+     p(\boldsymbol{\theta}\mid\mathcal{D}_{1:T})\,d\boldsymbol{\theta},
+\end{equation}
+approximated via Monte Carlo Dropout or deep ensembles.
+The resulting predictive mean $\hat{\mu}_U$ and standard deviation
+$\hat{\sigma}_U$ define the 90\% credible interval
+$[\hat{\mu}_U - 1.64\hat{\sigma}_U,\;\hat{\mu}_U + 1.64\hat{\sigma}_U]$.
+The Decision Layer uses this interval to apply different corrective
+thresholds: conservative re-routing when the upper bound exceeds $U^*$,
+and no intervention when the entire interval falls below it. This prevents
+over-reaction to noise while ensuring high-confidence disruption forecasts
+trigger timely contract-level responses.
+
+\subsection{Survival Analysis and Node Failure Prediction}
+\label{sec:S_survival}
+
+Let $T_i$ denote the random variable representing the time to next failure
+for node $i$. The survival function gives the probability that node $i$
+remains operational beyond time $t$:
+\begin{equation}\tag{S12}
+S_i(t) = P(T_i > t) = \exp\!\left(-\int_0^t h_i(s)\,ds\right),
+\end{equation}
+where $h_i(t)$ is the instantaneous hazard rate. The Cox proportional
+hazards model:
+\begin{equation}\tag{S13}
+h_i(t\mid\mathbf{z}_i) = h_0(t)\exp(\mathbf{w}^\top\mathbf{z}_i),
+\end{equation}
+where $h_0(t)$ is a Weibull baseline hazard fitted to on-chain disruption
+logs and $\mathbf{z}_i = [R_i,A_i,\sigma_i^{\text{load}},\theta_i,
+\text{MonitorState}_i]$. The $k$-period survival probability:
+\begin{equation}\tag{S14}
+S_i(t,t{+}k\mid\mathbf{z}_i) =
+\exp\!\left(-\int_t^{t+k} h_0(s)e^{\mathbf{w}^\top\mathbf{z}_i}ds\right).
+\end{equation}
+Nodes with $S_i < \tau$ enter high-risk set $\mathcal{R}$ before any
+state transition occurs --- the proactive property absent from prior work.
+
+% ─── S2. FULL ANALYSIS OF TRANSACTIONAL COSTS ────────────────────────────────
+\section{Full Analysis of Transactional Costs}
+\label{sec:S_analysis}
+
+During each transactional period $T_p$, a processing function $F_p$ is
+activated, recording transactions executed at block $Blk_i$. Each stage
+involves a processing action $a$ that logs data $T_{info}$ onto storage
+$T_{storage}$. Unmet demands are included in each block, contributing to
+the set of transactions $H_{T_i-1}$ and timestamped at $t$.
+
+Using the consensus algorithm, we measure the lead time from the initiation
+request to the response time of each request $Req$ made by providers
+$Prov_i\ldots Prov_n$.
+
+Under scenario $\Theta$, random demands follow $\mathcal{N}(\mu,\sigma^2)$.
+In scenario $\Delta$, a two-state Markov chain manages the process, with
+$X_{state}$ (non-disrupted) and $Y_{state}$ (disrupted).
+Transition $X\to Y$ occurs with probability $\beta$ (failure); return
+occurs with probability $\alpha$ (repair). Failure and repair times follow
+geometric distributions \cite{b16}. The probability at time $t$ for each
+demand:
+\begin{equation}\tag{S15}
+\partial = P(Prov_i\,\beta) = \frac{\alpha}{\alpha+\beta}.
+\end{equation}
+
+To ensure requests within $T_{period}$ are effectively processed, a
+timeframe $T_{pause}$ (also $\eta$) allows no requests. At this point
+$Req_{max}=0$. If a request $Req_i$ is in process at stage $P_{time}$
+when $\eta$ occurs, it takes $P_{time}+\eta$ to process. All pending
+requests remain monitorable due to blockchain transparency \cite{b13}.
+
+\subsection{Reliability of Transactional Costs}
+
+Entity $E_i$ initiates requests $Req_i\ldots Req_n$ in a two-stage
+interaction ($X_{stage}$ and $Y_{stage}$). Providers face demand with
+mean $\mu$ per period and incur data retention cost $h$ per unit
+requested, along with penalty cost $p$ for unavailable data.
+$Y_{stage}$ involves period $\eta$ with no processing.
+
+Under scenario $\Delta$, if the transaction time aligns exactly with
+the percentage of periods where providers are $UP$, denoted as $\partial$:
+\begin{equation}\tag{S16}
+\partial = P(Prov_i\,\beta) = \frac{\alpha}{\alpha+\beta}.
+\end{equation}
+We analyse the increment of $\partial$ within $0 < \partial < 0.01$ to
+determine the transitioning probability $\alpha$ and deviation $\sigma$
+associated with each equivalence. We investigate how response uncertainty
+$\Delta$ affects total cost compared to an equivalent level of $\Theta$,
+and how mean total cost behaves under $\Delta$ in contrast to request
+uncertainty when providers must satisfy multiple simultaneous parties
+\cite{b20}.
+
+\subsection{Comparison of Single Entity vs.\ Multi-Entity Request}
+
+Multiple entities with various functions can request information about
+a specific applicant $App_i$. We compare costs in prior works where a
+single-party transactional network handles one request at a time with
+our multi-party approach \cite{b21}.
+
+Considering a two-step approach $\phi[1,2]$ for both request and return,
+with demand range $\Delta$ distributed between 0 and 5, we examine two
+scenarios: one with data-holding cost $h$, temporal unavailability cost
+$m$, and fixed request cost $\varrho$ with latency $\Upsilon$; and another
+with smaller data-holding cost but $M=0$. The expected cost at optimal
+$\partial^*$ is:
+\begin{equation}\tag{S17}
+E[S^*] = (h+m)\,\sigma\,\phi\!\left(\Phi^{-1}\!\left(\frac{m}{m+h}\right)\right).
+\end{equation}
+Under request uncertainty $\Theta$, our proposed solution is indifferent
+between the two situations. For $\Delta$ with high disruption likelihood
+and no fixed request cost, the optimal $\partial^*$ level is:
+\begin{equation}\tag{S18}
+S^* = \mu\left[1 + F^{-1}\!\left(\frac{m}{m+h}\right)\right].
+\end{equation}
+It is more cost-effective for the blockchain to receive multiple requests
+from a set of providers rather than a single-party network due to the
+reduced likelihood of disruptions during $\Delta$ \cite{b24,b29}.
+
+\subsection{Effect of Order Frequency on Disruption Impact}
+
+The frequency of requests significantly affects disruptions within systems.
+When requests are infrequent, disruptions during $Y_{stage}$ have minimal
+impact on $X_{stage}$. However, with fixed-sized requests placed in every
+period, disruptions have a noticeable effect. During disruptions, a
+reliability cost of $\mu$ per period is incurred when multiple nodes
+process the same data \cite{b30}.
+
+The disruption continues until resolved, after which all outstanding
+requests are completed. In the case of multiple request methods, the number
+of nodes accessing particular data is reduced. Hence, disruption impact
+severity is similar for both multi-party and single-party transactional
+systems when multiple requests are sent out \cite{b30}. However, the
+likelihood of $X_{stage}$ experiencing a given disruption is smaller under
+multiple requests within multi-party systems, making simultaneous requests
+more preferable in $\Delta$ than in $\Theta$ \cite{b17,b9}.
+
+\subsection{Impact of Degree of Decentralisation on Cost and Variability}
+
+In the context of the classical risk-pooling effect within blockchain
+networks, where entities can make simultaneous submissions, we determine
+the cost-effectiveness of making a series of requests within a multi-party
+environment. Assuming disruptions occur with the same frequency in both
+environments, the mean cost is approximately equivalent in both systems.
+However, in single-party transactional networks, requests are smaller,
+resulting in fewer disruptions \cite{b11}. Nevertheless, disruptions in
+single-party systems are more severe as each disruption affects the
+requesting entity, leading to greater cost variability \cite{b12}. In
+situations such as $\Delta$, single-party and multi-party networks exhibit
+roughly the same mean cost, but multi-party networks demonstrate less
+variability \cite{b13,b14,b15}.
+
+% ─── S3. COMPARISON TABLE ────────────────────────────────────────────────────
+\section{System Comparison: Proposed Framework vs.\ Wang et al.}
+\label{sec:S_comparison}
+
+Table~\ref{tab:S_comparison} compares the key attributes of our proposed
+multi-party transactional framework against the single-party blockchain
+transactional system of Wang et al.\ \cite{b8}, which serves as the
+primary baseline for Setup~1 results in the main paper.
+
+\begin{figure*}[htbp]
+    \centering
+    \includegraphics[width=17cm]{HR Oracle Request In PDF.pdf}
+    \caption{Oracle-based request--response process with secure data providers.}
+    \label{fig:my_label1}
+\end{figure*}
+
+\begin{figure*}[htbp]
+    \centering
+    \includegraphics[height=21.5cm,keepaspectratio]{MultiHR Appllicant Processing In Pdf.pdf}
+    \caption{Multi-entity request--response system.}
+    \label{fig:S_multihr}
+\end{figure*}
+
+
+\begin{table}[h]
+\centering
+\caption{Comparison Between Wang et al.\ \cite{b8} and the Proposed
+Multi-Party Transactional Framework}
+\label{tab:S_comparison}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lll}
+\toprule
+\textbf{Attribute} & \textbf{Wang et al.\ \cite{b8}} &
+\textbf{Proposed Framework} \\
+\midrule
+Number of Participants  & Single              & Multi \\
+API Type                & Centralised         & Oracle-based \\
+Decentralisation        & Low                 & Higher \\
+Provider Existing       & No                  & Yes \\
+Level of Disruption     & High                & Low \\
+Disruption Cost         & High                & Low \\
+Possible Transactions   & $(\sigma n)$        & $(\sigma n)^2$ \\
+Level of Redundancy     & High                & Low \\
+Cost Per Transaction    & High                & Low \\
+Uncertainty Metric      & None                & $U_i$, $U_{\text{net}}(t)$ \\
+Predictive Layer        & None                & AUNet 4-stage pipeline \\
+Bayesian Confidence     & None                & 90\% credible interval \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The proposed framework extends Wang et al.\ \cite{b8} on every dimension:
+multi-party coordination reduces disruption frequency and cost, the
+oracle-based API eliminates the central point of failure, and AUNet adds
+a predictive uncertainty quantification layer absent from all prior
+single-party transactional blockchain systems.
+
+\FloatBarrier
+
+% ─── S4. ALGORITHMS S1 AND S2 ────────────────────────────────────────────────
+\section{Data Requesting and Response Algorithms}
+\label{sec:S_algos}
+
+The following algorithms specify the Data Requesting (Alg.~\ref{alg:S1})
+and Data Response (Alg.~\ref{alg:S2}) protocols that underlie the
+AUNet-monitored transaction cycle (Algorithm~3 in the main paper).
+
+\begin{algorithm}[htb]
+\caption{Data Requesting (Algorithm S1)}
+\label{alg:S1}
+\begin{algorithmic}[1]
+\REQUIRE Transaction $T$, Channel ID $TID$,
+  Requester Batch ID $RBID_0\ldots RBID_n$,
+  Provider Batch ID $PBID_0\ldots PBID_n$, Uncertainty $UN$
+\STATE OUTPUT: Uncertainty $W$, Transaction Path $TP$,
+               Transaction Status $TCS$
+\STATE Set: Transaction Channel ID $\leftarrow TID$
+\STATE Set: Requesters $\rightarrow RBID_0\ldots RBID_n$
+\STATE Set: Providers $\rightarrow PBID_0\ldots PBID_n$
+\STATE Set: Time $\rightarrow 0$
+\WHILE{$TCS$ == $Open$}
+  \IF{Transaction Path == EnRoute}
+    \STATE Check: ProviderIDActive == true
+    \STATE Check: Request Unavailability == true
+    \IF{Disruption == true}
+      \STATE Log: DisruptionID to blockchain
+    \ELSE
+      \STATE Set: Uncertainty $UN \leftarrow$ false
+      \STATE Set: Transaction Path == Received
+      \STATE Set: Time $\rightarrow 1$
+    \ENDIF
+  \ELSE
+    \STATE Do nothing
+  \ENDIF
+\ENDWHILE
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[htb]
+\caption{Data Response (Algorithm S2)}
+\label{alg:S2}
+\begin{algorithmic}[1]
+\REQUIRE Oracle Response $OR$, Provider ID $PID$,
+  Session Contract ID $SCS$, Data Path $DP$
+\STATE OUTPUT: Aggregated Response $AR$, Session Status $SS$
+\STATE Initialise: Session Contract $SCS$
+\WHILE{$SS$ == $Open$}
+  \FOR{each Provider $PID_i$ in $PBID_0\ldots PBID_n$}
+    \IF{Response $OR_i$ received}
+      \STATE Validate: $OR_i$ against on-chain schema
+      \IF{Valid}
+        \STATE Aggregate: $AR \leftarrow AR\cup\{OR_i\}$
+        \STATE Update: $R_{PID_i} \leftarrow R_{PID_i} + \delta_R$
+      \ELSE
+        \STATE Log: Invalid response from $PID_i$ to Monitor
+        \STATE Update: $R_{PID_i} \leftarrow R_{PID_i} - \delta_R$
+      \ENDIF
+    \ELSE
+      \STATE Log: Timeout for $PID_i$ to Monitor
+      \STATE Increment: $n_{\text{fail},PID_i}$
+    \ENDIF
+  \ENDFOR
+  \IF{$|AR| \geq$ quorum threshold}
+    \STATE Set: $SS \leftarrow$ Closed
+    \STATE Forward: median$(AR)$ to Entity Control Contract
+  \ENDIF
+\ENDWHILE
+\STATE Close $SCS$
+\STATE Do nothing
+\end{algorithmic}
+\end{algorithm}
+
+% ─── S5. SETUP 1 EXTENDED RESULT FIGURES ─────────────────────────────────────
+\section{Setup 1 --- Extended Result Figures (Sepolia Testnet)}
+\label{sec:S_setup1figs}
+
+The following seven figures correspond to the Setup~1 Sepolia testnet
+results described in Section~VIII-A of the main paper. They provide the
+quantitative basis for the claim that response uncertainty $\Delta$
+dominates request uncertainty $\Theta$ in terms of total cost, and that
+multi-party transactional networks reduce both disruption frequency and
+per-entity cost relative to single-party configurations.
+
+The experimental configuration follows the two-scenario cost model
+introduced in Section~2 of this document (Eqs.~S6--S8). For each
+disruption probability $\partial \in (0, 0.01)$, sampled at increments of
+$0.0005$, we deployed the full oracle-based request--response contract
+suite on the Sepolia testnet and recorded the realised holding cost $h$
+and temporal unavailability cost $m$ for every completed transaction
+cycle. Figures~\ref{fig:S_label4} and~\ref{fig:S_label5} isolate the two
+disruption scenarios: under request uncertainty $\Theta$, a requester's
+own submission is delayed or dropped, and both $h$ and $m$ accumulate
+jointly as the provider continues to hold committed capacity while
+waiting on a response; under response uncertainty $\Delta$, the delay
+instead originates on the provider side, so temporal unavailability
+dominates the realised cost while holding cost is attenuated by
+decentralised load-sharing across the provider pool. Figures~\ref{fig:S_label6}
+through~\ref{fig:S_label10} then move from this per-scenario cost
+decomposition to the network-level consequences of multi-party
+coordination -- capacity, demand distribution, and the risk-pooling
+relationship between transaction volume and per-unit disruption cost --
+using the same 20-entity Setup~1 population summarised in
+Table~\ref{tab:S_transactions}.
+
+\raggedbottom
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth,height=2.3in,keepaspectratio]{dataholding.jpg}
+\caption{Mean cost to varying probability of uncertainty $\partial$.
+Under request uncertainty $\Theta$, both holding cost $h$ and temporal
+unavailability cost $m$ increase with $\partial$.
+The mean total cost rises linearly with the disruption probability,
+confirming the newsvendor cost model (Eq.~S7).}
+\label{fig:S_label4}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth,height=2.3in,keepaspectratio]{pou.jpg}
+\caption{Mean cost to varying temporal unavailability cost $m$.
+Under response uncertainty $\Delta$, $m$ dominates while holding cost
+$h$ decreases as decentralised providers share cost. This separation
+between $\Theta$ and $\Delta$ validates the two-scenario cost model.}
+\label{fig:S_label5}
+\end{figure}
+
+Taken together, Figs.~\ref{fig:S_label4} and~\ref{fig:S_label5} confirm
+that $\Theta$ and $\Delta$ are not interchangeable disruption modes: a
+system tuned to absorb request-side delay does not automatically absorb
+response-side delay, and vice versa, which is why AUNet models both as
+distinct inputs to the node-level uncertainty index $U_i$ rather than
+collapsing them into a single disruption probability. The asymmetry also
+has a direct cost-model implication -- because $m$ dominates under
+$\Delta$ while $h$ is suppressed by provider decentralisation, a
+multi-party deployment captures most of its cost benefit precisely on the
+scenario (response uncertainty) that a single centralised provider is
+least able to mitigate. The remaining five figures in this section shift
+from this per-scenario cost decomposition to the network-level effect of
+adding providers: capacity sustained per period, demand spread across the
+provider pool, and the relationship between transaction volume and
+per-unit disruption cost that underlies the $O(1/\sqrt{N})$ risk-pooling
+result (Theorem~3, main paper).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth,height=2.3in,keepaspectratio]{Multi HR Capacity Per Period.png}
+\caption{Multi-party transactional capacity per period. The figure shows
+how batch processing across $|V|$ providers maintains throughput across
+periods, with capacity scaling with the number of participating entities.
+The multi-party configuration sustains higher capacity with lower
+per-entity disruption than the single-party baseline.}
+\label{fig:S_label6}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth,height=2.3in,keepaspectratio]{Data Demanded.png}
+\caption{Data demanded per node capacity. Demand distribution across
+oracle provider nodes confirms that the Oracle Node Aggregator Contract
+distributes load effectively across the provider pool, with no single
+node consistently saturated.}
+\label{fig:S_label7}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth,height=2.3in,keepaspectratio]{Cost Per Transaction.pdf}
+\caption{Cost per transaction for each participating transacting company
+(Setup~1 comparative Mainnet analysis). The distribution is right-skewed:
+high-volume entities such as Chrono and Agenz incur proportionally lower
+per-transaction costs due to batch efficiency, consistent with the
+$O(1/\sqrt{N})$ risk-pooling result (Theorem~3, main paper).}
+\label{fig:S_label8}
+\end{figure}
+
+The per-transaction cost skew in Fig.~\ref{fig:S_label8} is a direct
+consequence of batch amortisation: high-volume entities spread the fixed
+oracle fee and gas overhead of each request across many more
+transactions, so their marginal cost per transaction falls even as their
+absolute exposure to disruption grows. Fig.~\ref{fig:S_label9} makes this
+trade-off explicit by plotting transaction volume directly against
+per-transaction disruption cost.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth,height=2.3in,keepaspectratio]{Transactions Per Disruptions.pdf}
+\caption{Number of transactions against cost per transaction. The inverse
+relationship between transaction volume and disruption cost per unit
+confirms the risk-pooling effect: higher-volume entities maintain lower
+per-transaction disruption cost, validating the multi-party transactional
+architecture's efficiency advantage over single-party setups.}
+\label{fig:S_label9}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth,height=2.3in,keepaspectratio]{Cost To Disruption - Request.pdf}
+\caption{Cost per request against cost per disruption. The positive
+correlation confirms that entities with higher request costs also face
+higher absolute disruption costs; however, multi-party coordination
+reduces the slope of this relationship relative to single-party baselines,
+demonstrating structural resilience through provider pool diversification.}
+\label{fig:S_label10}
+\end{figure}
+
+\FloatBarrier
+
+\subsection{Gas Consumption and Core Performance Metrics}
+
+Table~\ref{tab:S_transactions} lists the full per-entity breakdown of
+transactions examined in Setup~1, referenced from the main paper's
+Implementation section. Tables~\ref{tab:S_gascontracts}--\ref{tab:S_comprehensive}
+report the per-contract and per-operation gas costs, together with the
+aggregate performance figures, measured during the same Setup~1 Sepolia
+testnet deployment. For reference, a standard Ethereum value transfer
+(no contract logic) costs 21{,}000 gas, and a typical ERC-20 token
+transfer costs approximately 45{,}000--65{,}000 gas~\cite{b28}; the
+contract- and operation-level costs below should be read against this
+baseline.
+
+Gas and timing figures were collected directly from Sepolia transaction
+receipts rather than estimated off-chain: every contract call in Setup~1
+was mined and confirmed before its gas usage, execution time, and cost
+were logged, so the values below reflect actual network conditions
+(block-level congestion, gas price fluctuation) rather than a static
+gas-cost model. Table~\ref{tab:S_transactions} reports the per-entity
+totals across all 20 Setup~1 participants; Tables~\ref{tab:S_gascontracts}
+and~\ref{tab:S_gasops} break the same deployment down by contract and by
+operation type respectively, isolating which parts of the request--response
+pipeline are most gas-intensive; Table~\ref{tab:S_coreperf} aggregates
+confirmation time, execution time, and cost across the full run; and
+Table~\ref{tab:S_comprehensive} consolidates failure, validation, and
+cost-parameter statistics across all test iterations into a single
+reference table. Read together, Tables~\ref{tab:S_transactions}--\ref{tab:S_comprehensive}
+provide the complete empirical basis for the per-transaction cost figures
+cited in Section~9 of the main paper.
+
+\begin{table}[h]
+\centering
+\caption{Details of Transactions Examined (Setup~1 Comparative)}
+\label{tab:S_transactions}
+\scriptsize
+\begin{threeparttable}
+\begin{tabular}{lrrr}
+\toprule
+\textbf{Entity} & \textbf{Transactions} & \textbf{TCR (USD)} &
+\textbf{Tx/Disruption} \\
+\midrule
+Chrono Tech   & 24,040 & 87,653.16 & 961    \\
+Indorse       & 18,429 & 34,779.77 & 877.57 \\
+Work Quest    &  3,922 & 37,308.90 & 245.12 \\
+ZINC          & 13,355 & 10,853.45 & 635.95 \\
+Vikky         & 12,739 & 25,524.42 & 2,547.8\\
+Helper Search &  4,015 &  5,174.93 & 1,338  \\
+Grace         &    235 &    484.26 & 117.5  \\
+Peoplewave    &    520 &    737.88 & 520    \\
+HumanProtocol &  6,445 & 28,096.02 & 306.9 \\
+Globaljob     &  1,062 &  1,343.26 & 1,062  \\
+Chrono        & 48,247 &197,894.26 & 271.05 \\
+Agenz         & 48,114 &      24.75 & 12,028 \\
+Jobs301       &      5 &    233.94 & 5      \\
+EC2           &     45 &    292.64 & 45     \\
+Tmoney        &     37 &      2.73 & 37     \\
+Bigturn       &     31 &    138.57 & 31     \\
+DTSGroup      &    161 &    446.37 & 161    \\
+Boon Tech     &  1,957 &  5,889.50 & 1,957  \\
+SkillCoin     &  4,007 &  8,456.32 & 4,007  \\
+Beowulf       &  1,944 &  6,845.35 & 1,944  \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}
+\footnotesize
+\item TCR: Transaction Cost per Request, in USD, for the entity over the observation window.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\begin{table}[h]
+\scriptsize
+\centering
+\caption{Gas Consumption Across Smart Contracts (Setup~1, Sepolia)}
+\label{tab:S_gascontracts}
+\begin{tabular}{p{3.2cm} c c}
+\toprule
+\textbf{Contract} & \textbf{Avg Gas} & \textbf{Avg Cost (ETH)} \\
+\midrule
+Oracle Fee & 203,876 & 0.00053 \\
+Oracle Node Aggregator & 172,315 & 0.00045 \\
+Selection & 143,289 & 0.00037 \\
+Reputation Ranking & 156,784 & 0.00040 \\
+Registration & 131,945 & 0.00034 \\
+Blockchain Provider & 229,438 & 0.00060 \\
+Candidate Selection Service & 198,562 & 0.00052 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\scriptsize
+\centering
+\caption{Gas Consumption for Response and Request by Operation Type}
+\label{tab:S_gasops}
+\begin{tabular}{p{2.8cm} c c}
+\toprule
+\textbf{Operation} & \textbf{Avg Gas} & \textbf{Avg Cost (ETH)} \\
+\midrule
+Request Submission & 217,536 & 0.00056 \\
+Response Submission & 166,236 & 0.00042 \\
+Invalid Request Handling & 29,748 & 0.00008 \\
+Disruption Level Update & 176,861 & 0.00030 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\scriptsize
+\centering
+\caption{Core Performance Metrics for Request and Response}
+\label{tab:S_coreperf}
+\begin{tabular}{p{2.4cm} c c}
+\toprule
+\textbf{Metric} & \textbf{Avg.\ Val} & \textbf{Range} \\
+\midrule
+Confirmation Time & 122.8 ms & 115.7--220.8 ms \\
+Execution Time & 107.2 ms & 101.3--108.0 ms \\
+Gas Cost (ETH) & 0.00043 & 0.00042--0.00056 \\
+Tx Success Rate & 100\% & -- \\
+Avg Processing Time & -- & -- \\
+Total Tx Cost & 0.01 ETH & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:S_coreperf} aggregates confirmation time, execution time,
+and cost into single averages across the full Setup~1 run; the 100\%
+transaction success rate confirms that the disruption events captured in
+Table~\ref{tab:S_transactions} were rejected or retried at the
+application layer rather than corrupting on-chain state. The narrow
+gas-cost range (0.00042--0.00056~ETH) further indicates that per-operation
+cost is stable across network conditions, with the wider confirmation-time
+range (115.7--220.8~ms) accounting for most of the variability an
+end-user would actually observe. Table~\ref{tab:S_comprehensive} below
+disaggregates this summary back down to the level of individual test
+iterations, reporting failure counts, invalid-address and
+invalid-requirement attempts, and cost parameters test-by-test so that
+the aggregate figures above can be traced back to their underlying runs.
+
+\begin{table*}[b]
+\centering
+\caption{Comprehensive Transaction Metrics Across All Test Iterations Analysed}
+\label{tab:S_comprehensive}
+\scriptsize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{p{0.22\textwidth} p{0.3\textwidth} p{0.28\textwidth}}
+\toprule
+\textbf{Metric} & \textbf{Values by Test Iteration} & \textbf{Aggregate Results} \\
+\midrule
+\multirow{4}{*}{Failed Transactions} &
+\begin{tabular}[t]{@{}l@{}}
+Test 1: 296 failures \\
+Test 2: Multiple callback errors \\
+Test 3: Connection timeouts \\
+Test 4: Gas limit exceeded
+\end{tabular} &
+\begin{tabular}[t]{@{}l@{}}
+Total: 296 transactions \\
+Failed due to callback issues \\
+Network-related failures \\
+Gas optimisation issues
+\end{tabular} \\
+\midrule
+\multirow{3}{*}{Invalid Address Attempts} &
+\begin{tabular}[t]{@{}l@{}}
+Test 1: 85,874 participating addresses \\
+Test 2: Multiple invalid address rejections \\
+Test 3: Address validation failures
+\end{tabular} &
+\begin{tabular}[t]{@{}l@{}}
+Total participating addresses: 85,874 \\
+Successfully rejected invalid addresses \\
+Proper validation maintained
+\end{tabular} \\
+\midrule
+\multirow{3}{*}{Invalid Requirement Attempts} &
+\begin{tabular}[t]{@{}l@{}}
+Gas requirement failures \\
+Payment requirement failures \\
+Base cost requirement failures
+\end{tabular} &
+\begin{tabular}[t]{@{}l@{}}
+Multiple insufficient gas submissions \\
+Insufficient payment attempts \\
+Below BASE\_COST attempts
+\end{tabular} \\
+\midrule
+\multirow{3}{*}{Transaction Types} &
+\begin{tabular}[t]{@{}l@{}}
+Successful deployments: 19 \\
+Failed deployments: multiple \\
+Redeployment attempts: 7+
+\end{tabular} &
+\begin{tabular}[t]{@{}l@{}}
+Total cost: 0.04000558 ETH \\
+Across different network conditions \\
+With varying gas configurations
+\end{tabular} \\
+\midrule
+\multirow{2}{*}{Network Participation} &
+\begin{tabular}[t]{@{}l@{}}
+Average nodes: 4,520 \\
+Active validators: multiple
+\end{tabular} &
+\begin{tabular}[t]{@{}l@{}}
+Consistent across test cycles \\
+During peak testing periods
+\end{tabular} \\
+\midrule
+\multirow{3}{*}{Cost Metrics} &
+\begin{tabular}[t]{@{}l@{}}
+Initial deployment: 0.0025985 ETH \\
+Average operation: 0.0004338 ETH \\
+Failed transaction cost: 0.000084 ETH
+\end{tabular} &
+\begin{tabular}[t]{@{}l@{}}
+Highest single transaction cost \\
+Consistent operational cost \\
+Cost of failure handling
+\end{tabular} \\
+\midrule
+\multirow{2}{*}{System State} &
+\begin{tabular}[t]{@{}l@{}}
+Disruption level range: 0--10 \\
+Escalation level range: 0--4
+\end{tabular} &
+\begin{tabular}[t]{@{}l@{}}
+Final level: 10 \\
+Final level: 4
+\end{tabular} \\
+\midrule
+\multirow{2}{*}{Response Metrics} &
+\begin{tabular}[t]{@{}l@{}}
+Average success rate: 100\% \\
+Response time range: 101.3--220.8 ms
+\end{tabular} &
+\begin{tabular}[t]{@{}l@{}}
+During successful iterations \\
+Under various loads
+\end{tabular} \\
+\midrule
+\multirow{3}{*}{Cost Parameters} &
+\begin{tabular}[t]{@{}l@{}}
+Base deployment cost: 0.0024677 ETH \\
+Data holding cost: 0.0005 ETH \\
+Unavailability cost: 0.0000000347 ETH
+\end{tabular} &
+\begin{tabular}[t]{@{}l@{}}
+Initial setup costs \\
+Constant throughout tests \\
+Per incident
+\end{tabular} \\
+\bottomrule
+\end{tabular}
+}
+\end{table*}
+
+\flushbottom
+
+\FloatBarrier
+
+% ─── S6. EXTENDED SECURITY ANALYSIS ──────────────────────────────────────────
+\section{Extended Security Analysis}
+\label{sec:S_security}
+
+The main paper provides three formal theorems covering Sybil resistance,
+availability bounds, and risk-pooling. This section provides detailed
+analysis of five additional attack vectors relevant to the deployed smart
+contract suite.
+
+\subsection{Re-entrancy Attacks}
+The Oracle Node Aggregator and Entity Control contracts follow the
+checks-effects-interactions pattern. State variables
+($n_{\text{fail}}$, $R_i$, $U_i$ cache) are updated before any external
+call is made, preventing re-entrancy exploits that could manipulate the
+disruption counters or double-credit oracle fee payments.
+
+\subsection{Front-Running}
+Oracle responses are committed to the chain with a hash commitment before
+the response value is revealed, using a commit-reveal scheme. This prevents
+miners from observing and front-running the aggregation decision to bias
+the median response in favour of a colluding provider.
+
+\subsection{Oracle Manipulation}
+The multi-provider aggregation with reputation-weighted median selection
+ensures that a single malicious provider cannot bias the aggregate response.
+At least $\lceil|V|/2\rceil + 1$ providers must collude to shift the
+median, and any collusion produces an auditable divergence between
+individual responses and the aggregate --- detectable by the Oracle Node
+Monitor's on-chain log.
+
+\subsection{Gas Exhaustion}
+Gas consumption for the oracle fee contract is bounded at $O(1)$ per
+transaction (flat across emission updates), verified empirically on
+Sepolia (111,010--111,378~Gwei). Loop-based contract functions are bounded
+by a maximum iteration count enforced in the contract logic, preventing
+unbounded gas consumption attacks.
+
+\subsection{Collusion Detection}
+Every state transition logged by the Oracle Node Monitor is immutable
+on-chain. Post-hoc audit of the on-chain log can detect coordinated
+misreporting by comparing reported $\beta_i$ estimates against the raw
+failure event timestamps. The AUNet monitoring layer can automate this
+audit: if the empirical $\hat{\beta}_i$ computed from the on-chain
+disruption log diverges significantly from the reported value, an anomaly
+flag is raised and the node's $U_i$ is recomputed under the corrected
+parameters.
+
+% ─── S7. COMPLEXITY ANALYSIS ─────────────────────────────────────────────────
+\section{Computational Complexity Analysis of AUNet Pipeline}
+\label{sec:S_complexity}
+
+Tables~\ref{tab:S_complexity_a} and~\ref{tab:S_complexity_b} summarise
+the per-cycle computational complexity of each AUNet stage, where $|V|$
+is the number of active entities, $L$ is the number of GNN layers, $d$
+is the node embedding dimension, $T$ is the transaction history window
+length, $K$ is the forecast horizon, and $N$ is the number of Monte
+Carlo Dropout samples.
+
+\begin{table}[h]
+\centering
+\caption{AUNet Pipeline Complexity per Cycle (Part~1: Big-$O$)}
+\label{tab:S_complexity_a}
+\scriptsize
+\begin{tabular}{ll}
+\toprule
+\textbf{Stage} & \textbf{Complexity} \\
+\midrule
+Stage~0: Node uncertainty & $O(|V|\cdot n_{\text{tx}})$ \\
+Stage~1: Cox hazard       & $O(|V|\cdot d)$ \\
+Stage~2: GNN cascade      & $O(|\mathcal{R}|\cdot|E|\cdot L\cdot d^2)$ \\
+Stage~3: LSTM encoder     & $O(T\cdot d^2)$ \\
+Stage~3: LSTM decoder     & $O(K\cdot d^2)$ \\
+Stage~4: MC Dropout       & $O(N\cdot K\cdot d^2)$ \\
+\midrule
+\textbf{Total per cycle}  &
+  $O\!\left(N K d^2 + T d^2 + |\mathcal{R}||E|L d^2\right)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{AUNet Pipeline Complexity per Cycle (Part~2: Notes)}
+\label{tab:S_complexity_b}
+\scriptsize
+\begin{tabular}{lp{5.0cm}}
+\toprule
+\textbf{Stage} & \textbf{Notes} \\
+\midrule
+Stage~0 & Linear in transaction count per entity \\
+Stage~1 & Matrix multiply per entity; model fitted once per window \\
+Stage~2 & Only high-risk nodes perturbed
+         ($|\mathcal{R}|\ll|V|$ in practice) \\
+Stage~3 enc. & Standard LSTM forward pass over history window \\
+Stage~3 dec. & Autoregressive decode; $K$ steps \\
+Stage~4 & $N$ stochastic forward passes for Bayesian CI \\
+\midrule
+\textbf{Total} & Dominated by MC Dropout and GNN stages
+                 when $|\mathcal{R}|$ is large \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In the Mainnet validation ($|V|=168$, $T=362$, $K=14$, $N=100$,
+$d=64$, $L=2$), the dominant cost is the MC Dropout inference pass
+combined with the GNN cascade stage, consistent with
+Table~\ref{tab:S_complexity_a}. All four stages were run end-to-end on
+the real Mainnet data described in Section~VIII of the main paper, not
+estimated from a simplified proxy; at this entity count the complete
+per-cycle pipeline completes well within the operational refresh
+interval the Decision Layer requires, on the commodity hardware listed
+in the machine specifications table in the main paper.
+
+\FloatBarrier
+
+% ─── REFERENCES ──────────────────────────────────────────────────────────────
+\begin{thebibliography}{01}
+
+\bibitem{b1} Snyder, L. V., \& Shen, Z. J. M. (2006). Supply and demand uncertainty in multi-echelon supply chains. \textit{Lehigh University Working Paper}.
+\bibitem{b2} Gao, J., Adjei-Arthur, B., Sifah, E. B., Xia, H., \& Xia, Q. (2022). Supply chain equilibrium on a game theory-incentivized blockchain network. \textit{J.\ Industrial Information Integration}, 26, 100288.
+\bibitem{b5} Peleg, A. V., \& Erkip, N. (1999). Benefit of transshipment. \textit{Management Science}, 45(7), 949--966.
+\bibitem{b6} Bolton, P., \& Dewatripont, M. (2005). \textit{Contract Theory}. MIT Press.
+\bibitem{b8} Wang, H., et al. (2019). Blockchain-based data management for digital twin of product. \textit{J.\ Manufacturing Systems}, 54, 361--371.
+\bibitem{b9} Cachon, G. P., \& Zipkin, P. H. (1999). Competitive and cooperative inventory policies. \textit{Management Science}, 45(7), 936--953.
+\bibitem{b10} Chang, Y., et al. (2020). Blockchain and clinical trial. \textit{J.\ Medical Internet Research}, 22(4).
+\bibitem{b11} Adjei-Arthur, B., et al. (2019). Towards trustworthy e-voting using a multi-layered smart contract. \textit{Proc.\ IEEE CSNET}.
+\bibitem{b12} Sifah, E. B., et al. (2020). Chain-based big data access control infrastructure. \textit{J.\ Supercomputing}, 76(3), 2089--2110.
+\bibitem{b13} Sifah, E. B., et al. (2018). A blockchain approach to ensuring provenance. \textit{Proc.\ IEEE ISEA}.
+\bibitem{b14} Salah, K., et al. (2019). Blockchain for AI. \textit{IEEE Access}, 7, 10127--10149.
+\bibitem{b15} Peters, G. W., \& Panayi, E. (2016). Understanding modern banking ledgers through blockchain. In \textit{Banking Beyond Banks and Money}. Springer.
+\bibitem{b16} Ahlin, C., \& Townsend, R. M. (2007). Using repayment data to test joint liability models. \textit{Economic J.}, 117, F11--F51.
+\bibitem{b17} Bolton, P. (2009). Benefits of new firm creation. \textit{J.\ Economic Theory}, 88(2), 258--290.
+\bibitem{b20} Hewa, T., et al. (2021). Survey on blockchain platforms. \textit{IEEE Access}, 9.
+\bibitem{b21} Zheng, Z., et al. (2018). Blockchain challenges and opportunities. \textit{Intl.\ J.\ Web and Grid Services}, 14(4).
+\bibitem{b24} Caldarelli, G. (2020). Understanding the blockchain oracle problem. \textit{Information}, 11(11), 509.
+\bibitem{b28} Lee, X. T., Khan, A., Sen Gupta, S., Ong, Y. H., \& Liu, X. (2020, April). Measurements, analyses, and insights on the entire Ethereum blockchain network. In \textit{Proc.\ The Web Conference 2020}, 155--166.
+\bibitem{b29} Chan, W. K. V., \& Olmsted, A. (2017). Ethereum transaction graph analysis. \textit{Proc.\ IEEE CISRC}.
+\bibitem{b30} Agyekum, K., et al. (2019). A proxied lightweight blockchain protocol for IoT. \textit{Proc.\ IEEE iSCI}.
+\bibitem{b31} Wu, Y., Liu, J., Wang, C., Xie, X., \& Shi, G. (2024). Graph transformer and LSTM attention for VNF multi-step workload prediction in SFC. \textit{IEEE Trans.\ Network and Service Management}, 21(4), 4480--4493.
+\bibitem{b32} Chen, J., Lu, D., Han, R., Shu, J., \& Zhang, G. (2026). Stochastic dynamics of competitive information dissemination in cyber--physical integrated networks. \textit{Information Processing \& Management}, 63(7), 104868.
+
+\bibitem{b33}
+Adjei-Arthur, B. (2023). ``MainnetTransactions,'' GitHub Repository. [Online]. Available: \url{https://github.com/ArthurBonsu/BlockchainIndustrialCenter/blob/main/data/mainnettransactions.csv}
+
+\bibitem{b34}
+Adjei-Arthur, B. (2023). ``AUNet Uncertainty Validation,'' GitHub Repository. [Online]. Available: \url{https://github.com/ArthurBonsu/BlockchainIndustrialCenter/blob/main/test/Aunet%20Uncertainty%20Validation.js}
+
+\bibitem{b35}
+Adjei-Arthur, B. (2023). ``Blockchain Uncertainty Smart Contracts,'' GitHub Repository. [Online]. Available: \url{https://github.com/ArthurBonsu/BlockchainIndustrialCenter/tree/main/contracts/Uncertainty%20Smart%20Contracts}
+
+\bibitem{b36}
+Adjei-Arthur, B. (2023). ``AUNet Benchmark Comparison,'' GitHub Repository. [Online]. Available: \url{https://github.com/ArthurBonsu/BlockchainIndustrialCenter/blob/main/python/Aunet%20Benchmark%20Comparison.py}
+
+\bibitem{b37}
+Adjei-Arthur, B. (2023). ``AUNet Validation,'' GitHub Repository. [Online]. Available: \url{https://github.com/ArthurBonsu/BlockchainIndustrialCenter/blob/main/python/Aunet%20Validation.py}
+
+\bibitem{b38}
+Adjei-Arthur, B. (2023). ``AUNet Result Figures,'' GitHub Repository. [Online]. Available: \url{https://github.com/ArthurBonsu/BlockchainIndustrialCenter/tree/main/python/Aunet%20Result%20Figures}
+
+\end{thebibliography}
+
+\end{document}

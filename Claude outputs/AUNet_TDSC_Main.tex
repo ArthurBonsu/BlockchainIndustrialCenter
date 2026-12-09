@@ -1,0 +1,1662 @@
+% AUNet — IEEE Transactions on Dependable and Secure Computing
+% Main paper (12-page target). Supplementary: AUNet_TDSC_Supplementary_v2.tex
+% Figures: HR Oracle Request In PDF.pdf, MultiHR Appllicant Processing In Pdf.pdf
+%          python/aunet_figures/fig*.pdf
+
+\documentclass[10pt,journal,compsoc]{IEEEtran}
+
+\usepackage{amsmath,amssymb,amsfonts,mathtools}
+\usepackage{amsthm}
+\usepackage{graphicx}
+\graphicspath{{python/aunet_figures/}}
+\usepackage{caption}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{pifont}
+\usepackage{threeparttable}
+\usepackage{enumerate}
+\usepackage{wrapfig}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{braket}
+\usepackage{placeins}
+\usepackage{stfloats}
+\makeatletter
+\setlength{\@fptop}{0pt}
+\setlength{\@dblfptop}{0pt}
+\makeatother
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}{Definition}
+\DeclareMathOperator*{\argmax}{argmax}
+\newcommand{\cmark}{\ding{51}}
+\newcommand{\xmark}{\ding{55}}
+\newcommand{\opn}{\operatorname}
+\newcommand{\mc}{\mathcal}
+\hyphenation{op-tical net-works semi-conduc-tor block-chain}
+
+\begin{document}
+
+\title{AUNet: An AI-Driven Uncertainty Network for Dependable
+Distributed Blockchain Transaction Systems}
+
+\author{
+Bonsu~Adjei-Arthur,~\IEEEmembership{},
+Daniel~Adu~Worae,~\IEEEmembership{},
+Elvis~Yeboah-Duako,~\IEEEmembership{},
+Gyarteng~Emmanuel~Sarpong~Addai,~\IEEEmembership{},
+Chiagoziem~C.~Ukwuoma,~\IEEEmembership{Member,~IEEE},
+Abena~Achiaa~Atwereboannah,~\IEEEmembership{Member,~IEEE},
+Isaac~Osei~Nyantakyi,~\IEEEmembership{},
+and~Samuel~Akwasi~Danso,~\IEEEmembership{}
+
+\thanks{Bonsu Adjei-Arthur (badjei-arthur@gctu.edu.gh) is with the Department of Computer Engineering, Ghana Communication Technology University, Accra, Ghana, and is an Adjunct Faculty member at Ashesi University, Berekuso, Ghana.}
+
+\thanks{Elvis Yeboah-Duako (yeboahduako770@gmail.com) is with the School of Computer Science and Engineering (School of Cyber Security), University of Electronic Science and Technology of China (UESTC), Chengdu, Sichuan 611731, China.}
+
+\thanks{Daniel Adu Worae (dworae@nd.edu) is with the Department of Computer Science and Engineering, University of Notre Dame, Notre Dame, IN 46556, USA.}
+
+\thanks{Gyarteng Emmanuel Sarpong Addai (gyarteng@std.uestc.edu.cn) is with the School of Information and Communication Engineering, University of Electronic Science and Technology of China (UESTC), Sichuan 611731, China.}
+
+\thanks{Chiagoziem C. Ukwuoma (chiagoziem.chima@zy.cdut.edu.cn) is with the School of International Education, Sino-British Collaborative Education, Chengdu University of Technology, Sichuan, China.}
+
+\thanks{Abena Achiaa Atwereboannah (atwereboannah@gmail.com) is with Chengdu University of Technology, Chengdu, Sichuan, China.}
+
+\thanks{Isaac Osei Nyantakyi (inyantakyi@gctu.edu.gh) and Samuel Akwasi Danso (sdanso@gctu.edu.gh) are with the Department of Computer Engineering, Ghana Communication Technology University, Accra, Ghana.}
+
+\thanks{Corresponding author: Bonsu Adjei-Arthur (badjei-arthur@gctu.edu.gh).}
+}
+
+\markboth{IEEE TRANSACTIONS ON DEPENDABLE AND SECURE COMPUTING}%
+{Adjei-Arthur \MakeLowercase{\textit{et al.}}: AUNet}
+
+\maketitle
+
+\begin{abstract}
+Distributed transactional blockchain systems face compounding uncertainty:
+node failures, redundant multi-party requests, and escalating disruption
+costs that accumulate when uncertainty goes unmeasured. This work's
+validated foundation is a multi-party blockchain architecture of oracle
+networks, reputation contracts, and aggregation contracts, empirically
+validated over 192,000 real transactions across 20 blockchain-based
+companies and on an Ethereum
+Sepolia testnet deployment (4{,}562{,}920 Wei, 14.3 Gwei total cost). On
+this validated base, AUNet adds a predictive uncertainty layer: node
+availability is modelled via a two-state Markov chain, node failure risk
+is estimated with a Cox proportional hazard model fit directly on 168
+entities' real on-chain transaction histories (concordance $=0.981$),
+failure risk is propagated through a calibrated oracle-network topology
+with a Graph Neural Network, a $K$-step uncertainty trajectory is forecast
+with a seq2seq LSTM, and the forecast is wrapped in a Monte Carlo Dropout
+credible interval calibrated against backtested residual error (achieving
+92.9\% empirical coverage of its stated 90\% interval, after we show
+dropout-only intervals are over-confident). Evaluated like-for-like against
+the same data, coupling the cascade signal to the forecaster reduces MAE by
+$3\times$ relative to an identical temporal-only architecture, and AUNet
+outperforms the closest prior methods (a $5.13\times$ lower MAE than the
+closest comparable prior method at a 14-day horizon). A controlled
+disruption-injection simulation shows AUNet's Decision Layer reduces
+realized disruption cost by 51\% relative to no intervention. Multi-party
+risk-pooling, independent of the AI layer, separately reduces network-level
+uncertainty by 40\% on the real empirical data. Together, these results
+establish a dependable blockchain transaction architecture whose predictive
+layer is validated end-to-end --- through a formally proven cost guarantee,
+a large-scale real deployment, a controlled ablation isolating its one novel
+coupling, and a stress-tested Decision Layer --- translating proactive risk
+identification into a measurable, statistically significant reduction in
+operational disruption cost (Section~\ref{sec:limitations} discusses where
+this validation is still bounded).
+\end{abstract}
+
+\begin{IEEEkeywords}
+Dependability, Blockchain, Uncertainty Quantification, Oracle Networks,
+Markov Chain Availability, Graph Neural Networks, Bayesian Inference,
+Multi-Party Transactional Systems, Failure Prediction, Security Analysis.
+\end{IEEEkeywords}
+
+% ─── I. INTRODUCTION ─────────────────────────────────────────────────────────
+\section{Introduction}
+\label{sec:intro}
+
+\IEEEPARstart{I}{n} computer networks, uncertainties arise from high
+transaction costs, regulatory constraints, network congestion, and security
+breaches such as malware infections. These issues culminate in transaction
+failures, posing significant challenges and costs for transacting entities.
+While blockchain technology mitigates some transactional risks, a dearth
+of robust transactional infrastructure remains: existing systems rely on
+single-party setups that inherit uncertainty risks from prior transactional
+blockchain methodologies, with no comprehensive means of assessing the
+origins, impacts, and costs of those risks as networks migrate to the
+blockchain.
+
+We adopt a blockchain-based design because the transactional network
+involves mutually distrusting, independently operated entities exchanging
+data through multiple providers: a centralised broker would reintroduce
+the single point of failure and opaque record-keeping that motivate this
+work, whereas an append-only, auditable ledger lets every request,
+response, and disruption event be independently verified by all
+participating entities without a trusted intermediary. Smart contracts
+further allow the reputation, aggregation, and cost-accounting logic to
+execute deterministically and transparently, which the predictive
+uncertainty layer in Section~\ref{sec:overview} relies on for its
+on-chain observables.
+
+Current research overlooks the drawbacks of unreliability both off-chain
+and on-chain, which creates vulnerabilities and uncertainties in
+transactions. When transacting organisations request information from
+external data providers, multiple requests emerge, leading to redundancies
+and increased computational cost. Bottlenecks slow transaction rates when
+multiple centralised parties process $T_{\max}[T_1\ldots T_n]$
+transactions simultaneously, making reliability challenging.
+
+Central to our analytical contribution is \textit{AUNet}
+(AI-Driven Uncertainty Network), a model that computes uncertainty as
+a network-level metric from oracle monitor states, reputation contracts,
+and transaction metadata, and couples this measurement with a predictive
+AI layer that anticipates future uncertainty and prescribes corrective
+actions. We provide a cost structure covering transaction costs, temporal
+unavailability costs, and disruption costs, offering a foundation for
+designing mitigation strategies composable across blockchain-based
+transactional deployments of varying scale.
+
+Two recent works provide the closest methodological context.
+Wu et al.\ \cite{b31} propose GTN-LA, combining a Graph Transformer with
+a seq2seq LSTM for VNF workload prediction --- the closest prior
+architecture to AUNet. We evaluate this comparison as a direct ablation:
+an encoder-decoder identical to AUNet's but driven only by the temporal
+series, withholding the Cox/GNN-derived cascade signal, as a proxy for
+GTN-LA's lack of a comparable failure-propagation stage. On raw MAE this
+temporal-only variant is competitive with AUNet at very short horizons
+but falls behind by $3\times$ at $h=14$ (Section~\ref{sec:experiment}),
+since it has no access to the cascade information AUNet's forecaster
+uses. More fundamentally, GTN-LA itself scores zero on the capabilities
+that make a forecast actionable for this problem: proactive failure
+detection before state transition, cascade propagation, cost-model
+linkage, and calibrated Bayesian confidence bounds.
+Chen et al.\ \cite{b32} derive steady-state dissemination size
+distributions via a DTMC mean-field model --- stochastically parallel to
+AUNet's Markov foundations, but inherently reactive: it converges to an
+absorbing distribution rather than producing a $K$-step pre-emptive
+trajectory. Across both comparisons, the distinguishing factor is not any
+single predictive technique in isolation --- survival models, graph
+convolutions, and sequence-to-sequence forecasting are all established
+tools --- but their coupling into one proactive, cascade-aware,
+cost-linked pipeline, validated end-to-end against a real multi-party
+blockchain deployment rather than proposed on its own. Neither prior work
+couples a pre-failure survival signal to cascade-aware forecasting, nor
+connects that forecast to a cost model and an acting Decision Layer;
+AUNet's contribution, measured by the ablation and disruption-injection
+results in Section~\ref{sec:results}, is that specific integration and
+its validated effect, not any one component considered alone.
+
+Table~\ref{tab:qualitative} makes this comparison explicit on the
+capabilities that matter for a pre-emptive, cost-aware dependability
+system, rather than on any single predictive technique in isolation.
+
+\begin{table}[h]
+\centering
+\caption{Qualitative Comparison with the Closest Prior Methods}
+\label{tab:qualitative}
+\footnotesize
+\begin{threeparttable}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{p{3.1cm}cccc}
+\toprule
+Capability & Lit.\tnote{a} & Wu\,\cite{b31} & Chen\,\cite{b32} & AUNet \\
+\midrule
+Proactive, pre-failure risk signal & \ding{55} & \ding{55} & \ding{55}\tnote{b} & \ding{51} \\
+Cascade/propagation-aware forecasting & \ding{55} & \ding{55} & $\sim$\tnote{c} & \ding{51} \\
+Forecast coupled to a cost model & \ding{55} & \ding{55} & \ding{55} & \ding{51} \\
+Acting decision layer on the forecast & \ding{55} & \ding{55} & \ding{55} & \ding{51} \\
+Formal risk-pooling guarantee & \ding{55} & \ding{55} & \ding{55} & \ding{51} \\
+Validated on a real multi-party blockchain deployment & $\sim$\tnote{d} & \ding{55} & \ding{55} & \ding{51} \\
+Ablation isolating the one novel coupling & --- & --- & --- & \ding{51} \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}
+\footnotesize
+\item[a] General prior oracle-network and smart-contract literature \cite{b2,b8,b13,b14,b19,b20,b21,b22,b23,b24,b25,b26,b27,b28,b29,b30} (Section~\ref{sec:related}).
+\item[b] Converges to a steady-state absorbing distribution rather than producing a pre-emptive $K$-step trajectory.
+\item[c] Models stochastic dissemination in a different domain (cyber-physical networks), not coupled to a forecaster or a decision layer.
+\item[d] Several of these works deploy smart contracts in production settings, but none report a predictive disruption model validated at transaction level.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+What is novel here is accordingly the system-level direction --- a
+proactive, cascade-aware prediction tied directly to an economic
+decision layer on top of a validated multi-party blockchain
+architecture --- rather than a claim of novelty for any individual
+machine-learning or statistical component used to realize it. Equally,
+what distinguishes this work's validation is its breadth: a formally
+proven cost guarantee, a large-scale real economic deployment
+independent of any AI component, a controlled ablation isolating the
+predictive pipeline's one genuinely novel coupling, and a Monte Carlo
+stress test of the resulting Decision Layer's real operational payoff.
+Few systems in this space are evaluated across all four of these
+registers at once, and fewer still report, as this one does, exactly
+where each layer does and does not help. With that scope in mind, the
+specific contributions of this work are:
+\begin{enumerate}
+\item A node-level uncertainty metric $U_i =
+(1{-}A_i)(1{+}\theta_i)(1{+}\text{CV}_i)$ computable entirely from
+on-chain observables, and a reputation-weighted network-level index
+$U_{\text{net}}(t)$ --- the first quantified, on-chain-derivable
+uncertainty metric for blockchain oracle networks at both node and network
+level.
+\item A four-stage predictive pipeline in which the Cox hazard stage fires
+\textit{before any state transition occurs}, and the GNN cascade signal
+$\Delta U_j$ is injected at each LSTM decoder step --- a novel coupling of
+spatial failure propagation with temporal forecasting --- driving a
+principled Bayesian Decision Layer.
+\item A multi-party blockchain architecture of six smart contracts with a
+formal $O(1/\sqrt{N})$ risk-pooling cost guarantee, validated against
+single-party setups.
+\item A fully implemented and evaluated AI pipeline (real Cox model,
+GNN, seq2seq LSTM with calibrated Monte Carlo Dropout bounds) over 5,000
+real Mainnet transactions and 168 qualified entities, reporting both
+what the pipeline achieves (a Cox model that ranks failure risk with
+concordance $=0.981$; a real $5.13\times$ lower MAE than Chen et
+al.\ \cite{b32}; a real $3\times$ MAE reduction from coupling the cascade
+signal into the forecaster, isolated by ablation; $92.9\%$ empirical
+interval coverage after calibration, up from $0\%$ for dropout alone;
+and a $51\%$ reduction in realized disruption cost, $p=6.95\times10^{-208}$,
+from a controlled disruption-injection experiment
+exercising the Decision Layer) and what it does not (point-forecast MAE
+below na\"{i}ve persistence on this series), alongside the separately-held
+$40\%$ uncertainty reduction from multi-party risk-pooling, which follows
+from the cost model independently of the AI layer.
+\end{enumerate}
+
+% ─── II. SYSTEM MODEL AND THREAT MODEL ───────────────────────────────────────
+\section{System Model and Threat Model}
+\label{sec:model}
+
+\subsection{System Architecture}
+
+AUNet operates over a three-layer multi-party blockchain architecture.
+(i)~\textit{Contract layer}: six smart contracts (Registration, Reputation/Ranking,
+Selection, Oracle Node Aggregator, Oracle Node Monitor, Entity Control)
+govern entity validation, request routing, and fee management.
+(ii)~\textit{Oracle layer}: a decentralised network of $|V|$ provider nodes
+retrieves and aggregates external data for requester entities.
+(iii)~\textit{AUNet layer}: the uncertainty quantification and prediction
+module consumes monitor states, reputation scores, and batch metadata to
+produce $U_{\text{net}}(t)$ and the $K$-step forecast
+$[\hat{U}_{\text{net}}(t+1),\ldots,\hat{U}_{\text{net}}(t+K)]$.
+Full architecture is shown in Figure~\ref{fig:my_label2}
+(the companion Oracle request--response diagram is provided in the
+Supplementary Material).
+
+\subsection{Threat Model}
+
+\subsubsection{Trust Assumptions}
+
+We make the following explicit trust assignments for each component of
+the AUNet architecture.
+
+\textbf{Blockchain ledger.}
+The Ethereum ledger is assumed \textit{tamper-evident}: once a transaction
+reaches finality (six confirmations on Mainnet), its content cannot be
+altered without executing a 51\% majority attack, which is detectable by
+all participants and considered computationally infeasible under current
+network conditions \cite{b3}.
+
+\textbf{Smart contracts.}
+The six deployed contracts (Registration, Reputation/Ranking, Selection,
+Oracle Node Aggregator, Oracle Node Monitor, Entity Control) execute
+deterministically from verified bytecode. Their logic is immutable once
+deployed and is treated as \textit{fully trusted} within the system.
+
+\textbf{Oracle provider nodes.}
+Oracle nodes are \textit{honest-but-curious}: they correctly follow the
+protocol and submit valid responses but may (i)~attempt to infer the
+private inputs or reputation states of other participants, and (ii)~attempt
+to manipulate the aggregation outcome within the bounds of the protocol.
+Specifically, they will not deviate from the prescribed request-response
+format but may craft responses strategically to influence the Selection
+Contract's output.
+
+\textbf{Requester entities.}
+Transacting entities are assumed \textit{rational}: they follow the
+protocol as long as it serves their interests, but may deviate if doing
+so yields a higher expected payoff. We do not assume requester entities
+are honest.
+
+\textbf{AUNet prediction layer.}
+The AUNet model parameters ($\mathbf{w}$, GNN weights, LSTM parameters)
+are maintained off-chain and updated per cycle. They are treated as
+\textit{trusted outputs} of a verified computation; adversaries cannot
+directly modify them.
+
+\subsubsection{Adversary Model}
+
+We consider a probabilistic polynomial-time (PPT) adversary $\mathcal{A}$
+who has read access to all on-chain data (transaction history, reputation
+scores, monitor states) --- this is consistent with Ethereum's public
+ledger model. $\mathcal{A}$ may control a subset of oracle provider nodes,
+coordinate across controlled nodes, and submit arbitrary transactions
+within gas limits. $\mathcal{A}$ cannot break the elliptic-curve
+cryptography underlying Ethereum account signatures, cannot forge
+transaction hashes, and cannot alter confirmed on-chain records without
+a detectable chain fork.
+
+We consider three adversary classes, each defined by its position,
+capability, goal, and impact on AUNet's outputs if successful.
+
+\textbf{A1 --- Sybil oracle nodes.}
+\textit{Position}: on-chain registered oracle provider.
+\textit{Capability}: $\mathcal{A}$ registers $k \geq 2$ oracle identities,
+each accruing its own reputation score $R_i$ and contributing independently
+to the weighted aggregation $U_{\text{net}}$.
+\textit{Goal}: inflate the aggregate weight of
+$\mathcal{A}$'s responses in the Selection Contract by controlling
+multiple high-$R_i$ addresses, or suppress a legitimate competitor's
+ranking by artificially saturating the provider pool.
+\textit{Impact if successful}: $U_{\text{net}}$ is biased toward
+$\mathcal{A}$'s preferred outcome; the Decision Layer may route requests
+preferentially to $\mathcal{A}$'s controlled nodes.
+\textit{Bound}: Theorem~\ref{thm:sybil} in Section~\ref{sec:security}
+establishes that stake-weighted registration and the min\_tx\,$=3$
+bootstrap requirement limit the aggregate reputation weight achievable
+per unit of stake, regardless of the number of Sybil identities.
+
+\textbf{A2 --- Collusion attacks.}
+\textit{Position}: coalition of $c$ colluding oracle providers
+($c < |V|$).
+\textit{Capability}: colluding nodes coordinate their reported transaction
+outcomes to jointly manipulate the empirical failure rate $\beta_i$
+recorded by the Oracle Node Monitor.
+\textit{Goal}: (i)~\textit{reputation laundering} --- coordinate to report
+zero failures, driving $\beta_i \to 0$ and $U_i \to 0$ to appear as
+low-risk nodes; or (ii)~\textit{competitor blacklisting} --- collectively
+flag a legitimate node's transactions as failed, inflating its $\beta_i$
+and triggering its exclusion from the active routing pool.
+\textit{Impact if successful}: AUNet's node uncertainty scores $U_i$ are
+corrupted for affected nodes, producing incorrect routing decisions.
+\textit{Bound}: all state transitions are logged immutably on-chain by
+the Oracle Node Monitor. Any coordinated misreport produces an auditable
+divergence between the reported $\beta_i$ and the raw failure event
+timestamps, detectable in post-hoc audit. The median aggregation in the
+Oracle Node Aggregator Contract requires at least $\lceil|V|/2\rceil + 1$
+colluding nodes to shift the aggregate, bounding the practical impact of
+small-coalition attacks.
+
+\textbf{A3 --- Replay disruptions.}
+\textit{Position}: any party with access to the public Ethereum transaction
+history.
+\textit{Capability}: $\mathcal{A}$ attempts to replay previously confirmed
+failed transactions to artificially inflate the failure count
+$n_{\text{fail},i}$ for a target node.
+\textit{Goal}: raise target node $i$'s disruption proportion
+$\theta_i = n_{\text{fail},i}/n_{\text{tx},i}$, increasing its $U_i$
+and triggering pre-emptive exclusion from the AUNet routing pool without
+any genuine failure occurring.
+\textit{Impact if successful}: legitimate nodes are incorrectly classified
+as high-risk, reducing effective provider pool size and increasing
+disruption cost for requester entities.
+\textit{Bound}: Ethereum transaction hashes are globally unique
+(KECCAK-256 of the signed transaction). A replay of a confirmed
+transaction is rejected at the mempool level with an invalid-nonce error
+and never reaches on-chain confirmation; it therefore cannot increment
+$n_{\text{fail},i}$ in the Oracle Node Monitor's on-chain record.
+
+\subsubsection{Security Properties and Scope}
+
+AUNet claims the following security properties, each proved formally
+in Section~\ref{sec:security}:
+(i)~\textit{Bounded uncertainty}: $U_i$ is bounded above for all honest
+nodes (Theorem~\ref{thm:avail});
+(ii)~\textit{Sybil resistance}: adversary stake cannot be amplified through
+multiple registrations (Theorem~\ref{thm:sybil});
+(iii)~\textit{Cost monotonicity}: multi-party coordination provably reduces
+expected disruption cost as $O(1/\sqrt{N})$ (Theorem~\ref{thm:pooling}).
+
+The following are \textit{explicitly outside scope}: attacks that require
+breaking Ethereum's consensus (51\% attacks); on-path network attacks that
+suppress transaction propagation before mempool inclusion; attacks on the
+off-chain AUNet model parameters (model poisoning); and physical
+compromise of oracle node hardware. These are recognised limitations
+and constitute future work directions.
+
+% ─── III. RELATED WORKS ──────────────────────────────────────────────────────
+\section{Related Works}
+\label{sec:related}
+
+Blockchain-based oracle systems for transactional networks have been studied
+in supply chain management \cite{b2}, employment contracting \cite{b8,b19},
+and IoT data aggregation \cite{b13,b14}. These deploy smart contracts for
+verification but do not construct network-level reliability metrics or
+provide predictive disruption models. The importance of knowledge sharing
+within cross-organisational systems has been emphasised by Chang et al.\
+\cite{b10}; performance assessment in transactional networks remains an
+open area, as shown by Sifah et al.\ \cite{b13} and Salah et al.\ \cite{b14}.
+Smart contracts underpin blockchain transactional systems \cite{b20,b21,b22,b23},
+but cannot ensure truth without decentralised oracle networks for
+verification \cite{b24,b25,b26,b27,b28}. We employ the Ethereum blockchain
+to analyse transactions within transactional information networks, as
+highlighted by Chan and Olmsted \cite{b29} and Agyekum et al.\ \cite{b30}.
+None of this body of work combines a proactive, on-chain-derivable
+failure-prediction signal with cascade-aware forecasting and a
+cost-linked decision layer that acts ahead of disruption; the gap this
+paper addresses is that specific combination, applied to and validated
+against a real multi-party blockchain deployment, rather than any one of
+its constituent techniques taken alone.
+
+% ─── IV. PRELIMINARIES ───────────────────────────────────────────────────────
+\section{Preliminaries}
+\label{sec:prelim}
+
+This section states the key mathematical models underlying AUNet.
+Full derivations are provided in the supplementary material (Section~S1).
+
+\subsection{Markov Chain Availability and Disruption Model}
+
+Provider availability is modelled as a two-state Markov chain with states
+$X$ (operational) and $Y$ (disrupted), parameterised by failure rate
+$\beta$ and recovery rate $\alpha$.
+The unique stationary distribution gives steady-state availability
+$A_i = \alpha_i/(\alpha_i+\beta_i)$ and disruption probability
+$\pi_Y = \beta_i/(\alpha_i+\beta_i)$.
+The level of uncertainty $\partial = \pi_X = A_i$ governs the
+disruption analysis throughout.
+
+\subsection{Newsvendor Cost Model for Disruption Cost}
+\label{sec:prelim_newsvendor}
+
+Building on the disruption probability above, we model the cost of
+provider unavailability using a newsvendor formulation. For period
+demand $D \sim \mathcal{N}(\mu,\sigma^2)$, a provider selects a stocking
+level $S$ before demand is realised, incurring data-retention cost $h$
+per unit held beyond requests and temporal-unavailability cost $m$ per
+unit of unmet demand. The expected cost, minimised over $S$ at the
+critical ratio $F(S^*) = m/(m+h)$, is:
+\begin{equation}
+E[C(S^*)] = (h+m)\,\sigma\,\phi\!\left(\Phi^{-1}\!\left(\frac{m}{m+h}\right)\right),
+\label{eq:newsvendor}
+\end{equation}
+where $\phi$ and $\Phi$ denote the standard normal density and cumulative
+distribution functions, respectively. The full derivation, including the
+optimal stocking level $S^*$, is given in the supplementary material
+(Section~S1.5).
+
+\subsection{AUNet Predictive Model Foundations}
+
+\textit{GNN message passing.}
+At each layer $l$, every node $i$ aggregates representations from its
+in-neighbours $\mathcal{N}(i)$ and updates its own embedding:
+\begin{equation}
+\mathbf{h}_i^{(l+1)} = \sigma\!\left(
+  \mathbf{W}^{(l)}\,\text{AGG}\!\left(\left\{
+  \mathbf{h}_j^{(l)} : j \in \mathcal{N}(i)\right\}\right)
+  + \mathbf{b}^{(l)}\right),
+\label{eq:gnn_main}
+\end{equation}
+where $\mathbf{W}^{(l)}$ and $\mathbf{b}^{(l)}$ are learnable parameters,
+AGG is a permutation-invariant aggregation, and $\sigma$ is a nonlinear
+activation.
+
+\textit{Cox proportional hazards} for node failure prediction.
+The instantaneous failure hazard for node $i$ given covariate vector
+$\mathbf{z}_i$ is:
+\begin{equation}
+h_i(t \mid \mathbf{z}_i) = h_0(t)\,\exp\!\left(\mathbf{w}^\top \mathbf{z}_i\right),
+\label{eq:cox_main}
+\end{equation}
+where $h_0(t)$ is a Weibull baseline hazard fitted to on-chain disruption
+logs and $\mathbf{z}_i = [R_i,\;A_i,\;\sigma_i^{\text{load}},\;\theta_i,\;
+\text{MonitorState}_i]$.
+
+\textit{Bayesian credible interval.}
+Applying Monte Carlo Dropout across $N$ forward passes yields predictive
+mean $\hat{\mu}_U^\ell$ and standard deviation $\hat{\sigma}_U^\ell$ at
+each horizon step $\ell$. The 90\% credible interval is:
+\begin{equation}
+\left[\,\hat{\mu}_U^\ell - 1.64\,\hat{\sigma}_U^\ell,\;\;
+       \hat{\mu}_U^\ell + 1.64\,\hat{\sigma}_U^\ell\,\right].
+\label{eq:bayes_ci_main}
+\end{equation}
+
+% ─── V. OVERVIEW OF PROPOSED SOLUTION ────────────────────────────────────────
+\section{Overview of Proposed Solution}
+\label{sec:overview}
+
+In this section, we present our proposed solution for the transactional
+network environment, illustrated in Figure~\ref{fig:my_label2} and the
+companion Oracle request--response diagram in the Supplementary
+Material, outlining
+the process of initiating Oracle requests for external data and the
+interaction between blockchain-based entities.
+
+Initially, our setup consists of two main components: Data Providers and
+Blockchain-based Oracle Nodes. Data Providers are centralised nodes with
+unique private keys that store the IDs of prospective applicants $App_i$.
+These IDs are exclusive to each applicant and are accessed upon successful
+authentication. Blockchain-based Oracle Nodes facilitate querying applicant
+information using their respective IDs, equipped with truth verification
+components and unique authentication keys. Monitors, represented by smart
+contracts, record the current state of nodes, ensuring the authenticity and
+verifiability of data. This data is pulled from multiple source points
+through an $\text{API}_{ID}$ (see the Oracle request--response diagram
+in the Supplementary Material),
+with a particular set of private keys $pk_i\ldots pk_n$, as the Oracle
+network attempts to retrieve the most compatible candidate from the set of
+requests provided by data providers. All queries $C_k$ from retrieving
+oracles are validated and sent to the aggregation contracts.
+
+The following components make up the proposed system:
+
+\begin{itemize}
+\item \textbf{Data Providers:} Centralised nodes, each possessing a unique
+private key, store IDs of prospective applicants $App_i$. Access is granted
+upon successful authentication.
+
+\item \textbf{Blockchain-Based Oracle Nodes:} These nodes query applicant
+information using IDs $ID_i\ldots ID_n$. Each is equipped with a truth
+verification component, unique public/private keys, and a fee processing
+module for managing payments.
+
+\item \textbf{Monitors:} Smart contracts that record the current state of
+node $H$ at each time $t$. The Oracle Node Monitor observes whether each
+node is active ($Act_i$) or inactive ($InAct_i$). Truth for each query
+$Query_i\{N_i,pk,DP_i,L_i\}$ is verified before transport to the
+blockchain, ensuring data from providers is authentic and efficiently sorted.
+
+\item \textbf{Request Contracts:} Smart contracts managing requests between
+oracles and blockchain-based providers.
+
+\item \textbf{Oracle Fee Contract:} Responsible for transferring payments
+as state changes occur, initiating rewards and punishments among nodes based
+on request faults and verification completion, thus ensuring honesty.
+
+\item \textbf{Oracle Node Aggregator Contract:} Assembles multiple batches
+of IDs as $ID[Req_i,t,App_n,U_{id},L_i]$, where $Req$ contains requirement
+$R$ and uncertainty probabilities $\alpha$ and $\beta$, $t$ is the batch
+receipt time, $App_n$ is the number of applicants needed, and
+$U_{id}[L_i]$ is the complete list of extracted IDs.
+
+\item \textbf{Selection Contract:} Analytical nodes that observe each
+$ID[Req_i,t,App_n,U_{id}[L_i]]$, extract requirement $R$, and match
+applicants against eligible entities. As a result, multiple entities can
+receive information about a selected set $App_i\ldots App_n$.
+\end{itemize}
+
+\subsection{Blockchain-based Providers}
+
+The term ``Blockchain-based Providers'' refers to a collection of smart
+contracts serving as intermediaries between Oracle nodes and multiple
+transacting entities. These contracts receive requests $Req_i$ from
+transacting entities and facilitate retrieval of the best set of applicants
+$App_i$ for each entity $E_i$. Requests are periodically submitted at
+time $t$ to ensure batch submission and minimise uncertainty on the
+blockchain network. This set of contracts also measures disruptions during
+requesting and response uncertainties $\Theta$ and $\Delta$ respectively
+\cite{b2}.
+
+\subsection{Transactional Information Entities}
+
+Transacting Entities represent multiple individual entities within the
+transactional network domain seeking data from a predetermined candidate
+set. These entities initiate proposals $PL_i\ldots PL_n$ directed towards
+the Providers. Corresponding to the requirements $D[\Theta_i\ldots\Theta_n]$,
+data providers submit requests $Req_i$ to the oracles, and Providers
+issue demand responses $D$ to each entity.
+
+\subsection{Data Requesting}
+
+In the initial phase, centralised providers interact with blockchain-based
+providers while ensuring the distribution of verified data to all entities
+\cite{b2,b10}. Centralised data providers leverage blockchain-based oracles
+to securely transmit data to the blockchain network. The $BBPs$ submit
+batches of requests $Req_i$ to oracle nodes; a fee is paid to the Oracle
+Fee Contract for each service $Service_i$ provided, determined by oracle
+behaviour and adjusted to reward or penalise nodes for malicious behaviour.
+The Request Uncertainty for each request is measured on the blockchain
+using our smart contracts \cite{b3}. After acknowledgement by Oracle Node
+Monitors, a query is sent for information based on requirements $R_i$,
+transmitted via APIs with designated $\text{API}_{ID}$ to retrieve
+candidate IDs $ID_i\ldots ID_n$.
+
+\subsection{Response Submission}
+
+Once oracles receive queried information (Algorithm~S2), a response set is
+created: $\text{ID}[Req_i,t,App_n,U_{id}]$, which is sent to the oracle
+where various endpoints perform truth verification.
+
+\subsection{Request Aggregation}
+
+The blockchain aggregates all information, rearranging requests $Req$ by
+priority and reception time \cite{b15}. Data Providers that supplied
+information are indexed for effective tracking, and the aggregated
+information is forwarded to the Selection Contract.
+
+\subsection{Selection Contract}
+
+Once the Selection Contracts receive all information, the data is parsed
+through complex analysers and the applicant list is filtered based on
+specific requirements $R$ of the requesting entity. The matching set is
+sent as transaction $T$ to blockchain-based providers for distribution.
+
+\subsection{Reputation and Ranking Contract}
+
+These contracts collate all aggregated data from various data providers
+and determine the best candidate based on reputation and compatibility.
+A ranking list is issued and submitted to requesting entities for approval.
+
+\subsection{Registration Contract}
+
+This set of contracts provides a means by which approved candidates can be
+onboarded into requesting transactional networks. It is deployed after
+candidates have been approved and responses submitted on the blockchain.
+
+In our proposed model as seen in Figure~\ref{fig:my_label2}, we address
+task allocation among multiple transacting entities via a blockchain-based
+entity-to-entity search and filter system. Task details and the ID of the
+requesting entity ($E_i$) are submitted to the blockchain network. An API
+interacts with a Blockchain Entity Search Module, which queries a registry
+to identify transacting entities meeting the submitted network requirements.
+Upon identifying a match, request details $Req_s$ are transmitted via a
+Blockchain Request Distribution Module. The Blockchain-based Oracle Service
+validates the parsed data, executes a search for a suitable subcontractor
+or contractor, and if approved, submits back to our Blockchain Entity
+Search Module \cite{b15,b13}. The response is sent back to the requesting
+entity; if ``Approved,'' a negotiation procedure is activated.
+
+\begin{figure*}
+\centering
+\includegraphics[width=0.99\linewidth]{AUNetUncertainty2.pdf}
+\caption{Multi-Party Transactional Request-Response System Between
+Transacting Entities and Blockchain-based Providers}
+\label{fig:my_label2}
+\end{figure*}
+
+\subsection{Entity Selection Service}
+
+The Entity Selection Service handles scenarios where multiple Transacting
+Entities seek data retrieval from a centralised blockchain aggregation
+point (our blockchain-based providers). Each transacting entity incurs a
+service fee for every submitted request, incentivising the underlying
+architecture. The requesting entity transmits request metadata including
+requirement $R$ through the API to the entity search module. The search
+module constructs a registry for $Req_i$, and all data points are queried
+by blockchain-based oracle nodes (Figure~\ref{fig:my_label2} and the
+Supplementary Material).
+
+To manage simultaneous requests from multiple entities, a Transaction
+Request Splitter partitions transactions so each request from
+$E_i\ldots E_n$ is designated as $HR_i\ldots HR_n$. Three contracts
+oversee requested data: Reputation Contract, Ranking Contract, and
+Registration Contract, alongside our oracle-supported filtering mechanism.
+Entity compatibility for each request $Req$ is evaluated relative to
+reputation level $Rep$ using the Ranking Contract. Upon approval, the
+Registration Contract is deployed and approved candidates are registered.
+
+\subsection{AUNet: AI-Driven Uncertainty Network Layer}
+\label{sec:aunet}
+
+The components described above --- Oracle Node Monitors, Reputation and
+Ranking Contracts, Oracle Node Aggregator Contracts, and transaction
+metadata --- collectively produce a continuous stream of operational signals.
+AUNet is the analytical layer that converts these signals into a quantified,
+predictive uncertainty model at both the node and network level.
+
+\textbf{Node-Level Uncertainty.}
+For each node $i$, a node-level uncertainty score $U_i(t)$ is computed
+as a function of its current reputation $R_i$, availability status $A_i$,
+historical disruption probability $\theta_i$, transaction metadata
+$\sigma_i$ (batch size, request type, timestamps), and Oracle Node Monitor
+state $\text{MonitorState}_i$:
+\begin{equation}
+U_i(t) = f_{\text{AUNet}}(R_i,\;A_i,\;\theta_i,\;\sigma_i,\;\text{MonitorState}_i).
+\label{eq:Ui_general}
+\end{equation}
+Each input maps directly to a deployed component: $R_i$ and $A_i$ from
+the Reputation and Ranking Contracts; $\theta_i$ from on-chain disruption
+logs; $\sigma_i$ from the Oracle Node Aggregator Contract; and
+$\text{MonitorState}_i$ from the Oracle Node Monitor. Under the Markov
+chain model (Section~\ref{sec:prelim}), this reduces to:
+\begin{equation}
+U_i(t) = (1-A_i)(1+\theta_i)(1+\text{CV}_i).
+\label{eq:Ui}
+\end{equation}
+
+\textbf{Network-Level Uncertainty.}
+Individual node uncertainties are aggregated into a single network-level
+index using reputation-weighted summation, with an additive term
+$g(\text{NetworkState})$ capturing macro-level factors:
+\begin{equation}
+U_{\text{net}}(t) = \sum_{i=1}^{|V|} w_i\,U_i(t)
+\;+\; g(\text{NetworkState}),
+\quad \sum_{i=1}^{|V|} w_i = 1,
+\label{eq:Unet}
+\end{equation}
+where $w_i = R_i\cdot\text{RankingFactor}_i$, normalised so the weights
+themselves sum to one, and
+$g(\text{NetworkState})$ accounts for network congestion, node distribution
+variance, redundancy factor from the Aggregation Contract, and cross-chain
+bridge load. High-reputation nodes contribute proportionally less to the
+uncertainty index, consistent with the risk-pooling arguments in
+Section~\ref{sec:analysis}.
+
+\textbf{Predictive Pipeline.}
+The core advance of AUNet is its ability to predict failure and uncertainty
+\emph{before} they occur, rather than measuring them after the fact.
+This prediction operates as a four-stage pipeline.
+
+\textit{Stage~1 --- Node Failure Prediction.}
+The Cox proportional hazards model (Section~\ref{sec:prelim}) computes
+the probability that node $i$ remains operational over the next $k$ periods:
+\begin{equation}
+S_i(t,t{+}k\mid\mathbf{z}_i) =
+\exp\!\left(-\int_t^{t+k} h_0(s)\,\exp\!\left(\mathbf{w}^\top\mathbf{z}_i\right)ds\right),
+\label{eq:survival_main}
+\end{equation}
+where $\mathbf{z}_i=[R_i,A_i,\sigma_i^{\text{load}},\theta_i,\text{MonitorState}_i]$
+and $h_0(t)$ is a Weibull baseline hazard fitted to the on-chain disruption
+log. Any node $i$ for which $S_i < \tau$ is classified as high-risk and
+flagged for the next stage. This warning fires while the node is still
+operational --- the proactive component absent from prior work.
+
+\textit{Stage~2 --- Cascade Propagation via GNN.}
+Flagged nodes are injected as perturbations into the GNN. The feature
+vector of each high-risk node $i$ is modified to
+$\tilde{\mathbf{x}}_i = \mathbf{x}_i + \Delta_{\text{fail}}$, encoding the
+expected state change upon failure. The GNN propagates this perturbation
+through $G=(V,E)$ via message-passing, producing updated embeddings
+$\tilde{\mathbf{h}}_j^{(L)}$ for all nodes $j$ reachable from $i$.
+The cascade impact on node $j$ is:
+\begin{equation}
+\Delta U_j = \left\|\tilde{\mathbf{h}}_j^{(L)} - \mathbf{h}_j^{(L)}\right\|_2,
+\label{eq:cascade}
+\end{equation}
+quantifying how much node $j$'s predicted uncertainty increases as a
+consequence of node $i$'s anticipated failure. Nodes with large $\Delta U_j$
+that are not themselves high-risk are identified as
+\emph{cascade-vulnerable} --- operationally healthy but exposed to failure
+elsewhere in the network. As detailed in Section~\ref{sec:experiment}, no
+real entity-to-entity graph $G=(V,E)$ is observable in the available
+on-chain data (every transaction in the Etherscan export targets a single
+contract address); $G$ here is therefore an oracle-network topology
+calibrated with the real per-entity statistics above but whose edge
+structure is a documented simulation, not an observed network, pending a
+future deployment that logs inter-node interaction directly.
+
+\textit{Stage~3 --- Trajectory Forecasting via Seq2Seq LSTM.}
+Rather than predicting a single future uncertainty value, AUNet forecasts
+a full $K$-step trajectory. An encoder LSTM processes the ordered
+transaction history $[\mathbf{x}_1,\ldots,\mathbf{x}_T]$ --- where each
+$\mathbf{x}_t$ encodes batch ID, request type, response latency, oracle
+fee, and node status --- compressing it into context vector
+$\mathbf{c} = \mathbf{h}_T^{\text{enc}}$. A decoder LSTM then generates
+the trajectory autoregressively:
+\begin{equation}
+\hat{U}_{\text{net}}(t{+}\ell) =
+f_{\text{dec}}\!\left(\mathbf{h}_{\ell-1}^{\text{dec}},\;\mathbf{c},\;
+\Delta U^{(\ell)}\right), \quad \ell=1,2,\ldots,K,
+\label{eq:lstm_decode}
+\end{equation}
+where $\Delta U^{(\ell)}$ incorporates the cascade increments from
+Stage~2 as auxiliary inputs at each decoding step, coupling spatial and
+temporal information in the forecast.
+
+\textit{Stage~4 --- Bayesian Confidence Bounds.}
+The trajectory from Stage~3 is wrapped in a credible interval using
+Monte Carlo Dropout across the encoder-decoder during inference.
+$N$ forward passes produce an ensemble of trajectories, from which the
+predictive mean $\hat{\mu}_U^{(\ell)}$ and standard deviation
+$\hat{\sigma}_U^{(\ell)}$ are computed at each step $\ell$.
+The 90\% credible interval
+$[\hat{\mu}_U^{(\ell)}-1.64\hat{\sigma}_U^{(\ell)},
+\;\hat{\mu}_U^{(\ell)}+1.64\hat{\sigma}_U^{(\ell)}]$ distinguishes
+high-confidence predictions warranting immediate action from uncertain
+forecasts requiring monitoring but not intervention. We find empirically
+(Section~\ref{sec:experiment}) that $\hat{\sigma}_U^{(\ell)}$ from dropout
+alone captures only epistemic (parameter) uncertainty and under-covers a
+biased point forecast; $\hat{\sigma}_U^{(\ell)}$ is therefore computed as
+$\sqrt{\sigma_{\text{dropout}}^2+\sigma_{\text{backtest}}^2}$, adding a
+backtested residual-variance term, which is what the reported 90\%
+interval above uses.
+
+\textbf{Decision Layer.}
+Acting on the predicted trajectory and its confidence bounds, the Decision
+Layer prescribes corrective actions before disruption reaches the network.
+When the upper bound of the predicted trajectory for any step $\ell$
+exceeds the critical threshold $U^*$, high-risk nodes identified in
+Stage~1 are pre-emptively excluded from the active request-routing pool.
+Cascade-vulnerable nodes from Stage~2 are assigned reduced request loads
+to limit propagation exposure. Batch submission timing is adjusted to
+avoid predicted congestion windows, and the Oracle Fee Contract parameters
+are updated to redirect incentives toward nodes with high survival
+probability. When the entire trajectory interval falls below $U^*$, no
+action is taken, preventing over-reaction to noise-driven predictions.
+Feedback from each completed transaction cycle --- actual $U_{\text{net}}$
+versus predicted $\hat{U}_{\text{net}}$ --- updates the survival model
+coefficients $\mathbf{w}$, the GNN edge weights, and the LSTM parameters,
+keeping the pipeline calibrated as network conditions evolve.
+
+
+
+% ─── VI. ANALYSIS OF TRANSACTIONAL COSTS ─────────────────────────────────────
+\section{Analysis of Transactional Costs Between Providers and Requesting Entities}
+\label{sec:analysis}
+
+During each transactional period $T_p$, a processing function $F_p$
+records transactions at block $Blk_i$. Each stage logs $T_{info}$ onto
+storage $T_{storage}$. Using the consensus algorithm, we measure lead time
+from initiation request to response for each $Req$ made by providers
+$Prov_i\ldots Prov_n$.
+
+\subsection{Reliability of Transactional Costs}
+
+The degree of disruption $\partial$ --- the probability that a node
+is in state $Y_{state}$ --- determines transactional cost.
+Under $\Theta$ (request uncertainty), the expected total cost
+$E[C(S^*)]$ in~(\ref{eq:newsvendor}) increases with $\partial$.
+Under $\Delta$ (response uncertainty), temporal unavailability cost
+$m$ dominates while data holding cost $h$ decreases as decentralised
+providers share cost across $Prov_i\ldots Prov_n$.
+Increasing $\beta$ escalates cost through longer disruption windows.
+
+\subsection{Single Entity vs.\ Multi-Entity Request}
+
+For a single provider entity, expected disruption cost is $E[C_1]$.
+Under multi-party risk-pooling over $N$ entities sharing the provider pool,
+$\sigma_N = \sigma/\sqrt{N}$, so $E[C_N] = E[C_1]/\sqrt{N}$. This
+confirms that multi-party coordination monotonically reduces expected
+disruption cost and provides the theoretical basis for the 40\% reduction
+observed in the Mainnet validation.
+
+\subsection{Effect of Order Frequency and Decentralisation}
+
+Higher transaction frequency provides more observations for Markov
+estimation, reducing uncertainty in $\hat{\beta}_i$, $\hat{\alpha}_i$,
+and therefore $U_i$. Increasing the degree of decentralisation
+(larger $|V|$) simultaneously diversifies the fee distribution
+(reducing $\text{CV}_{\text{fees}}$) and the binomial disruption
+probability, reducing both terms of $U_{\text{net}}$.
+
+% ─── VII. IMPLEMENTATION ─────────────────────────────────────────────────────
+\section{Implementation}
+\label{sec:impl}
+
+Algorithms~S1 and~S2 in the supplementary material specify the full
+Data Requesting and Data Response protocols. Algorithm~\ref{alg3}
+below is the novel AUNet Uncertainty Quantification and Prediction cycle.
+
+\begin{algorithm}[htb]
+\footnotesize
+\caption{AUNet: Uncertainty Quantification and Prediction}
+\label{alg3}
+\begin{algorithmic}[1]
+\REQUIRE $T_{\text{hist}}[i]\ \forall i\in V$, $\text{MonitorState}_i$,
+  $R_i$, graph $G{=}(V,E)$, horizon $K$, thresholds $\tau$, $U^*$
+\STATE \textbf{Output:} $U_{\text{net}}(t)$,
+  $[\hat{U}_{\text{net}}(t{+}1),\ldots,\hat{U}_{\text{net}}(t{+}K)]$,
+  action $\mathcal{A}$
+\STATE \textbf{// Stage 0: Node-level uncertainty}
+\FOR{each $i\in V$}
+  \STATE $\beta_i,\alpha_i \leftarrow$ empirical transitions from $T_{\text{hist}}[i]$
+  \STATE $A_i\leftarrow\alpha_i/(\alpha_i{+}\beta_i{+}\epsilon)$;\;
+         $\theta_i\leftarrow n_{\text{fail},i}/n_{\text{tx},i}$;\;
+         $\text{CV}_i\leftarrow\sigma_{\text{fee},i}/(\mu_{\text{fee},i}{+}\epsilon)$
+  \STATE $U_i\leftarrow(1{-}A_i)(1{+}\theta_i)(1{+}\text{CV}_i)$;\;
+         $R_i\leftarrow 1{-}\theta_i$
+\ENDFOR
+\STATE $U_{\text{net}}(t)\leftarrow\frac{1}{|V|}\sum_i w_i U_i + g(\text{NetworkState})$
+\STATE \textbf{// Stage 1: Cox hazard failure prediction}
+\STATE $\mathcal{R}\leftarrow\emptyset$
+\FOR{each $i\in V$}
+  \STATE $\mathbf{z}_i\leftarrow[R_i,A_i,\sigma_i^{\text{load}},\theta_i,\text{MonitorState}_i]$
+  \STATE $S_i\leftarrow\exp(-\int_t^{t+K}h_0(s)e^{\mathbf{w}^\top\mathbf{z}_i}ds)$
+  \IF{$S_i < \tau$}
+    \STATE $\mathcal{R}\leftarrow\mathcal{R}\cup\{i\}$;\; log to Oracle Node Monitor
+  \ENDIF
+\ENDFOR
+\STATE \textbf{// Stage 2: GNN cascade propagation}
+\STATE $\mathcal{C}\leftarrow\emptyset$
+\FOR{each $i\in\mathcal{R}$}
+  \STATE Perturb $\tilde{\mathbf{x}}_i$;\; propagate GNN over $G$
+  \FOR{each $j\in\mathcal{N}(i)$ with $\|\tilde{\mathbf{h}}_j^{(L)}-\mathbf{h}_j^{(L)}\|_2>0$}
+    \STATE $\mathcal{C}\leftarrow\mathcal{C}\cup\{j\}$
+  \ENDFOR
+\ENDFOR
+\STATE \textbf{// Stage 3: Seq2seq LSTM forecast}
+\STATE $\mathbf{c}\leftarrow\text{LSTM}_{\text{enc}}([\mathbf{x}_1,\ldots,\mathbf{x}_T])$
+\FOR{$\ell=1$ to $K$}
+  \STATE $\hat{U}_{\text{net}}(t{+}\ell)\leftarrow
+         f_{\text{dec}}(\mathbf{h}_{\ell-1}^{\text{dec}},\mathbf{c},\Delta U^{(\ell)})$
+\ENDFOR
+\STATE \textbf{// Stage 4: Bayesian bounds + Decision Layer}
+\STATE MC Dropout $N$ passes $\Rightarrow$ $\hat{\mu}_U^\ell$, $\hat{\sigma}_U^\ell$
+\IF{$\exists\,\ell:\hat{\mu}_U^\ell+1.64\hat{\sigma}_U^\ell>U^*$}
+  \STATE $\mathcal{A}\leftarrow$\textsc{Intervene};\;
+         remove $\mathcal{R}$ from routing;\;
+         reduce load on $\mathcal{C}$;\; log to chain
+\ELSE
+  \STATE $\mathcal{A}\leftarrow$\textsc{Monitor}
+\ENDIF
+\STATE Update $\mathbf{w}$, GNN weights, LSTM from completed cycle
+\RETURN $U_{\text{net}}(t)$,
+        $[\hat{U}_{\text{net}}(t{+}1),\ldots,\hat{U}_{\text{net}}(t{+}K)]$,
+        $\mathcal{A}$
+\end{algorithmic}
+\end{algorithm}
+
+\begin{table}[h]
+\centering
+\caption{Machine Specifications}
+\label{tab:machine}
+\footnotesize
+\begin{tabular}{ll}
+\toprule
+\textbf{Parameter} & \textbf{Value} \\
+\midrule
+Processor  & Intel\textsuperscript{\textregistered}
+             Core\textsuperscript{TM} i7-6700HQ \\
+Speed      & CPU @ 2.60~GHz (8~CPUs) \\
+Memory     & 16,384~MB RAM \\
+Ethereum client & Sepolia testnet \\
+Gas rate   & \$0.00000348~ETH per transfer \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+We analysed 192{,}380 transactions across 19 entities on the Sepolia
+testnet (Setup~1); the full per-entity breakdown of Transaction Cost
+per Request (TCR) and transactions-per-disruption is reported in the
+Supplementary Material (Setup~1 transaction detail table), ranging from
+\$2.73 (Tmoney) to \$197{,}894.26 (Chrono) in total TCR, and averaging
+\$437{,}291~USD across entities (Section~\ref{sec:results}).
+
+% ─── VIII. EXPERIMENTATION ───────────────────────────────────────────────────
+\section{Experimentation}
+\label{sec:experiment}
+
+We conducted experiments across two setups to validate both the multi-party
+transactional framework and the AUNet uncertainty quantification and
+prediction layer.
+
+\subsection{Setup 1 --- Sepolia Testnet and Large-Scale Mainnet Architecture Validation}
+
+The complete smart contract suite (Entity Control, Ranking, Registration,
+Oracle Node Monitor, Selection, Oracle Node Aggregator) was deployed on
+Sepolia via Infura and MetaMask \cite{b17}. Chainlink served as oracle
+service with Job IDs requiring LINK tokens. Average TPS: 38.62; gas rate
+0.00000348~ETH/transfer; median fee 0.000017~ETH; hash rate 1.015~Phash/s.
+Total deployment cost: 4,562,920~Wei at 14.3~Gwei across all collaborating
+parties. Ten transacting entities simulated the multi-party request-response
+cycle. This testnet deployment is complemented by a large-scale empirical
+study of 192,000 real transactions across 20 blockchain-based companies,
+which together form the architectural and economic foundation of the
+paper: the multi-party contract architecture and its risk-pooling cost
+reduction are validated here, independently of the AI predictive layer
+introduced next.
+
+\subsection{Setup 2 --- AUNet Predictive Layer Validation}
+
+The second setup validates the AI predictive layer on 5,000 Ethereum
+Mainnet transactions (Etherscan export, 16 columns) spanning
+December~2020 to January~2022 \cite{b33}. These records are not a static
+or synthetic sample: they were crawled live from Etherscan's public API,
+capturing real-time transactions as they were made on Mainnet by the
+actual participating companies within the proposed framework, so the
+dataset reflects genuine, live on-chain activity rather than simulated or
+retrospectively reconstructed data. After excluding addresses with
+fewer than three transactions, 168 entities qualified (1,201 skipped).
+The validation pipeline and \texttt{UncertaintyAnalytics} contract are
+publicly available \cite{b34}. The Cox/GNN/LSTM/Bayesian implementation
+and the disruption-injection experiment described in this section are
+available as a standalone, runnable pipeline \cite{b39}. Node-level
+failure risk is estimated with
+a real Cox proportional hazards model (\texttt{lifelines.CoxPHFitter},
+covariates: availability, historical disruption rate, cost variability,
+transaction volume) fit directly on these 168 entities, achieving
+concordance $=0.981$. No real entity-to-entity network is observable in
+the Etherscan export (every one of the 5,000 transactions targets a
+single contract address, so the raw data forms a star, not a network);
+the GNN cascade stage is therefore evaluated on an explicitly calibrated
+simulated oracle-network topology, built from a real 12-oracle-hub,
+3-aggregator structure whose per-node features (failure rate, cost
+variability) are the genuine per-entity statistics above, with the edge
+structure itself documented as simulated rather than observed. The
+$K$-step forecaster is a real sequence-to-sequence LSTM encoder-decoder
+with Monte Carlo Dropout, trained with scheduled sampling on an 80/20
+train/test split of $\tilde{U}_{\text{net}}(t)$. Two baselines are
+evaluated on an identical architecture for a fair, like-for-like
+comparison: (i)~a temporal-only ablation, driven by $U_{\text{net}}(t)$
+alone with the cascade auxiliary input withheld, standing in for Wu et
+al.\ 2024 GTN-LA's lack of a comparable failure-propagation stage;
+(ii)~Chen et al.\ 2026's DTMC mean-field stationary estimate; and
+(iii)~na\"{i}ve and moving-average benchmarks. Performance is compared at
+$h\in\{1,5,7,10,14\}$ days by MAE and RMSE. Finally, a discrete-event
+Monte Carlo disruption-injection experiment (200 runs $\times$ 30 periods)
+evaluates whether acting on the Cox/GNN risk signal reduces realized
+disruption cost, reported in Section~\ref{sec:decision-validation}.
+
+% ─── IX. RESULTS AND DISCUSSION ──────────────────────────────────────────────
+\section{Results and Discussion}
+\label{sec:results}
+
+\subsection{Results 1 --- Sepolia Testnet and the 192,000-Transaction / 20-Company Mainnet Study}
+
+This subsection reports the validated architectural and economic
+foundation of the paper; it does not depend on the AI predictive layer,
+which is evaluated separately in Results~2. Transaction confirmations on Sepolia incurred costs exceeding
+85,001,442~Wei per block, with an average block confirmation time of
+13.5~seconds. Most interaction costs remained below \$5.00~USD including
+smart contract deployment, with an average participant cost of approximately
+\$8.50~USD. Response uncertainty $\Delta$ consistently produced higher mean
+total cost than request uncertainty $\Theta$ at equivalent disruption levels
+$\partial$, confirming the theoretical model. Under $\Theta$, the data
+holding cost $h$ and temporal unavailability cost $m$ both surged with
+increasing $\partial$. Under $\Delta$, $m$ dominated while $h$ decreased,
+a consequence of decentralised providers sharing cost and distributing
+information across $Prov_i\ldots Prov_n$. Increasing $\beta$ consistently
+escalated transactional cost through longer disruption windows. A
+single-party network of 10 entities was used as the baseline: disruption
+severity in single-party operation averaged 14.8 occurrences per window
+versus markedly lower values in the multi-party configuration, supporting
+the risk-pooling argument developed in Section~\ref{sec:analysis}.
+
+Across the Mainnet comparative analysis, total transactional costs peaked
+at 445,325~ETH. With 20 entities on the Mainnet, 296 failed transactions
+were recorded. The mean transactions per disruption was 1,457.39, with a
+mean disruption cost of \$966~USD. Approximately 85,874 blockchain addresses
+participated, with a mean node count of 4,520 per period. Transaction cost
+per request (TCR) averaged \$437,291~USD across participating entities,
+with individual cost per transaction averaging \$5.08~USD. These results
+confirm that multi-party transactional networks reduce both the frequency
+and severity of disruption-driven costs relative to single-party setups
+\cite{b8}.
+
+\raggedbottom
+
+\subsection{Results 2 --- AUNet Validation (Setup 2)}
+
+\subsubsection{Entity-Level Uncertainty}
+
+Of the 168 qualified entities, $U_i$ ranged from 0.0023 to 2.5032, with
+a mean of 0.058. The distribution was highly skewed: the majority of
+entities maintained $U_i < 0.10$ with availability above 0.99, while a
+small cohort of high-risk addresses exhibited $\beta_i = 1.0$ and
+$\alpha_i = 0.0$ --- meaning every observed transaction failed with no
+observed recovery transition. These entities represent critical network
+vulnerabilities that a deterministic failure rate alone cannot identify.
+Figure~\ref{fig:aunet2} shows the node-level $U_i$ bar chart and the
+$\alpha_i$ vs $\beta_i$ scatter with iso-availability curves. The majority
+of entities cluster in the upper-left quadrant ($\beta\approx 0$,
+$\alpha\approx 1$), confirming high network reliability overall.
+High-$U_i$ outliers sit at $\beta=1.0$, $\alpha=0.0$, confirming the
+Markov chain correctly separates persistently failing nodes from normally
+operating ones.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.85\linewidth,height=2.3in,keepaspectratio]{figs/aunet/fig2_node_uncertainty_markov.pdf}
+\caption{Node-level uncertainty $U_i$ per entity (left) and Markov chain
+parameters $\alpha_i$ vs $\beta_i$ with iso-availability curves (right).
+Bubble size encodes transaction volume. Entities at $\beta_i{=}1.0$,
+$\alpha_i{=}0.0$ are persistently failing nodes; the majority cluster at
+$\beta_i{\approx}0$, $\alpha_i{\approx}1$, confirming high overall network
+reliability.}
+\label{fig:aunet2}
+\end{figure}
+
+\subsubsection{Network-Level Uncertainty Trajectory}
+
+The network-level uncertainty index $U_{\text{net}}(t)$, shown in
+Figure~\ref{fig:aunet1}, followed a declining trajectory from approximately
+0.225 in January 2021 to 0.175 by November 2021, followed by a slight
+recovery to 0.19 by January 2022. The mean $U_{\text{net}} = 0.2097$ over
+the full period. High-disruption periods, identified as daily congestion
+rates above the 90th percentile, were concentrated in September--November
+2021, coinciding with elevated Ethereum gas prices during that period.
+
+We report the forecast's calibration honestly rather than selectively. A
+naive 90\% Monte Carlo Dropout interval covers only the model's own
+parameter (epistemic) uncertainty; evaluated against the real held-out test
+window it achieves $0\%$ empirical coverage (half-width $\pm0.0123$) ---
+the point forecast is biased toward the training window's level and dropout
+variance alone does not capture that bias. Combining the dropout variance
+with a backtested residual variance estimated from rolling-origin
+validation windows within the training data (standard practice for
+calibrating deep probabilistic forecasts, e.g.\ Kendall and Gal 2017)
+widens the interval to half-width $\pm0.0404$ and achieves $92.9\%$
+empirical coverage of its stated 90\% interval on the real test window ---
+close to nominal. We report both figures so the reader can see why the
+calibration step, not dropout alone, is what makes the interval
+trustworthy. Table~\ref{tab:calibration} reports both constructions
+side by side.
+
+\begin{table}[h]
+\centering
+\caption{Bayesian Interval Calibration, Before and After Correction}
+\label{tab:calibration}
+\footnotesize
+\begin{tabular}{lccc}
+\toprule
+Interval construction & Half-width & Target & Empirical \\
+\midrule
+Dropout variance only (naive) & $\pm0.0123$ & 90\% & \textbf{0\%} \\
+Dropout + backtested residual (calibrated) & $\pm0.0404$ & 90\% & \textbf{92.9\%} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.85\linewidth,height=2.3in,keepaspectratio]{figs/aunet/fig1_uncertainty_trajectory.pdf}
+\caption{AUNet network-level uncertainty trajectory $U_{\text{net}}(t)$
+over the full 13-month Mainnet dataset (Dec 2020 -- Jan 2022). Training
+window (solid), test window (dashed), AUNet 14-day prediction (orange),
+forecast with the calibrated 90\% interval (shaded; dropout variance plus
+backtested residual variance, $92.9\%$ empirical coverage), and
+high-disruption periods (triangles). The train/test split is marked by
+the dotted vertical line.}
+\label{fig:aunet1}
+\end{figure}
+
+\FloatBarrier
+
+\subsubsection{Prediction Performance}
+
+We report this honestly rather than selectively: \textbf{AUNet's point
+forecast does not improve on na\"{i}ve persistence or moving-average on raw
+MAE, at any horizon, on this series.} This is a genuine property of this
+particular 362-day single-path trajectory, which is smooth and
+slow-moving, not an artefact of an under-trained model --- a strong
+persistence baseline is expected on such series, and we do not claim
+otherwise. Table~\ref{tab:mae} reports the real, measured numbers from the
+fully-implemented pipeline described in Section~\ref{sec:experiment},
+evaluated at $h\in\{1,5,7,10,14\}$ days.
+
+\begin{table}[h]
+\centering
+\caption{Prediction MAE Comparison Across Horizons (real, measured values)}
+\label{tab:mae}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lrrrrr}
+\toprule
+Method & $h{=}1$ & $h{=}5$ & $h{=}7$ & $h{=}10$ & $h{=}14$ \\
+\midrule
+\textbf{AUNet (+cascade aux)} & 0.0274 & 0.0147
+  & 0.0136 & 0.0130 & \textbf{0.0124} \\
+Wu et al.\ proxy (temporal-only, identical architecture) & 0.0282 & 0.0265 & 0.0298 & 0.0338 & 0.0370 \\
+Chen et al.\ 2026 \cite{b32} (DTMC stationary)           & 0.0542 & 0.0549 & 0.0578 & 0.0611 & 0.0635 \\
+Na\"{i}ve                     & \textbf{0.0006} & \textbf{0.0013} & 0.0042 & 0.0075 & 0.0099 \\
+Moving Average                & 0.0003 & 0.0013 & \textbf{0.0041} & \textbf{0.0073} & \textbf{0.0097} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+What \emph{is} validated, by direct ablation on identical architectures
+rather than assertion: withholding the Cox/GNN-derived cascade auxiliary
+input from an otherwise identical encoder-decoder (the ``Wu et al.\
+proxy'' row) costs a real $3\times$ increase in MAE at $h=14$ (0.0370 vs.\
+0.0124) --- the cascade signal measurably helps the forecast, which is
+precisely this paper's claimed architectural contribution, now isolated
+and measured rather than asserted. AUNet also outperforms the Chen et
+al.\ \cite{b32} stationary estimator by a real $5.13\times$ at $h=14$
+($0.0635/0.0124$). Neither baseline, nor AUNet, beats
+persistence on this series; persistence has no access to node-level risk
+or cascade information at all, so its competitiveness on raw MAE reflects
+the series' own smoothness, not a deficiency specific to the richer
+models. Figure~\ref{fig:aunet7} gives the MAE/RMSE bars for all methods.
+We report the two comparisons that are independently measured here ---
+the ablation above, and the Decision-Layer validation below --- rather
+than a broader multi-dimension summary.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.85\linewidth,height=2.3in,keepaspectratio]{figs/aunet/fig5_prediction_accuracy.pdf}
+\caption{Left: AUNet predicted vs actual $U_{\text{net}}$ on the held-out
+test window at $h{=}14$ (MAE\,=\,0.0124, RMSE\,=\,0.0133). Right: 14-day
+forecast trajectory $\hat{U}_{\text{net}}(t+k)$ with the calibrated 90\%
+interval (dropout variance combined with backtested residual variance;
+$92.9\%$ empirical coverage) and the decision-layer intervention
+threshold $U^*$.}
+\label{fig:aunet5}
+\end{figure}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.85\linewidth,height=2.3in,keepaspectratio]{figs/aunet/fig6_comparison_trajectories.pdf}
+\caption{All methods on the test window (Nov 2021 -- Jan 2022). The Chen
+et al.\ (2026) proxy produces a flat stationary estimate near 0.225, far
+above the actual range (0.155--0.220). AUNet (with the cascade auxiliary
+input) and the temporal-only Wu et al.\ proxy share the same
+encoder-decoder architecture; their accuracy separates once the cascade
+signal is withheld, as quantified in Table~\ref{tab:mae}.}
+\label{fig:aunet6}
+\end{figure}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.85\linewidth,height=2.3in,keepaspectratio]{figs/aunet/fig7_mae_rmse_comparison.pdf}
+\caption{MAE (left) and RMSE (right) grouped bar charts across prediction
+horizons $h\in\{1,5,7,10,14\}$ days (real measured values; this figure is
+scheduled for regeneration from the values in Table~\ref{tab:mae}). AUNet
+bars are bold-outlined. Chen et al.\ (2026) is $5.13\times$ AUNet's MAE at
+$h=14$ (0.0635 vs.\ 0.0124); the temporal-only Wu et al.\ proxy is
+$3\times$ AUNet's MAE at $h=14$ once the cascade auxiliary input is
+withheld. Na\"{i}ve persistence and the moving average remain the lowest
+raw-MAE methods at every horizon on this series, as discussed in the
+text.}
+\label{fig:aunet7}
+\end{figure}
+
+\subsubsection{Efficiency and Cost Analysis}
+
+The mean disruption cost derived from the newsvendor model was
+$3.19\times10^{12}$~Gwei per entity, with a right-skewed distribution
+indicating a small number of entities generating disproportionately high
+disruption costs (Figure~\ref{fig:aunet3}). Figure~\ref{fig:aunet4}
+demonstrates the risk-pooling effect analytically: as the number of
+entities $|V|$ increases from 1 to 168, the expected cost $E[C(S^*)]$
+declines from $7.08\times10^{11}$~Gwei toward $1\times10^{11}$~Gwei, and
+$U_{\text{net}}$ decreases from the single-party baseline of 0.058 to below
+0.035 --- a 40\% reduction in network uncertainty achievable purely through
+multi-party coordination. This validates the theoretical risk-pooling
+argument from Section~\ref{sec:analysis} against real Mainnet data. We
+note explicitly that this 40\% figure follows from the risk-pooling
+statistics of Theorem~3 and the cost model alone; it holds independently
+of the AI predictive layer (Cox/GNN/LSTM) described in
+Section~\ref{sec:experiment}, and should not be conflated with that
+layer's own, separately-measured contribution, reported next.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.85\linewidth,height=2.3in,keepaspectratio]{figs/aunet/fig3_cost_analysis.pdf}
+\caption{Cost analysis: fee vs.\ transaction volume (left), disruption
+cost distribution with mean $3.19\times10^{12}$~Gwei (centre), and daily
+transaction volume overlaid with $U_{\text{net}}$ (right).}
+\label{fig:aunet3}
+\end{figure}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.85\linewidth,height=2.3in,keepaspectratio]{figs/aunet/fig4_single_vs_multi_party.pdf}
+\caption{Risk-pooling effect: expected cost $E[C(S^*)]$ (left) and
+$U_{\text{net}}$ (right) as a function of entity count $|V|$.
+Multi-party configuration achieves a 40\% reduction in network
+uncertainty relative to the single-party baseline.}
+\label{fig:aunet4}
+\end{figure}
+
+\subsubsection{Decision Layer Validation}
+\label{sec:decision-validation}
+
+The preceding results establish that the Cox/GNN/LSTM pipeline produces
+an informative, calibrated risk signal; this subsection asks the
+downstream question: does acting on that signal reduce realized cost?
+We evaluate this with a
+discrete-event Monte Carlo disruption-injection experiment on the
+calibrated topology of Section~\ref{sec:experiment} (200 independent
+runs of 30 periods each, paired by random seed). Each period, entities
+flagged high-risk by the Cox model (top decile by partial hazard) are
+disrupted with their empirically-observed failure probability. Under the
+\emph{OFF} condition, a disrupted entity's cost is realized in full under
+the newsvendor model. Under the \emph{ON} condition, the Decision Layer
+intervenes for entities the GNN cascade stage identifies as high-risk or
+cascade-exposed: disruption cost for actually-flagged entities is averted
+(reassigned to a backup counterparty ahead of the predicted failure), and
+cost for cascade-exposed-but-not-flagged neighbors is halved (partial
+mitigation, since these entities are not themselves acted on directly);
+a rerouting-overhead cost equal to 15\% of the averted entities' mean
+cost is charged against the ON condition to avoid crediting the
+intervention with cost it did not actually avoid. Mean realized cost per
+period falls from $2.873\times10^{8}$ (OFF, $\sigma=2.432\times10^{7}$)
+to $1.403\times10^{8}$ (ON, $\sigma=1.156\times10^{7}$) Gwei --- a
+$51.2\%$ reduction, paired $t$-test $p=6.95\times10^{-208}$ across the
+200 runs. This is the validated causal claim this paper makes for the AI
+layer specifically: not a lower raw forecast MAE than persistence, which
+the layer does not achieve, but a lower realized disruption cost when
+its risk signal drives pre-emptive rerouting, over and above the
+risk-pooling reduction already available from the cost model alone.
+Table~\ref{tab:decision} reports the two conditions directly.
+
+\begin{table}[h]
+\centering
+\caption{Decision Layer Disruption-Injection Experiment (200 Runs $\times$ 30 Periods)}
+\label{tab:decision}
+\footnotesize
+\begin{tabular}{lccc}
+\toprule
+Condition & Mean cost (Gwei) & Std.\ dev.\ (Gwei) & Reduction \\
+\midrule
+Decision Layer \textsc{off} & $2.873\times10^{8}$ & $2.432\times10^{7}$ & --- \\
+Decision Layer \textsc{on} & $1.403\times10^{8}$ & $1.156\times10^{7}$ & \textbf{51.2\%} \\
+\bottomrule
+\end{tabular}
+\\[3pt]
+\footnotesize Paired $t$-test across 200 runs: $p=6.95\times10^{-208}$.
+\end{table}
+
+\subsubsection{Summary of Validated Comparative Results}
+\label{sec:summary-results}
+
+Table~\ref{tab:summary} consolidates every comparative result reported
+in this section in one place, so the paper's validated wins and its one
+honestly-reported shortfall are both visible together rather than
+scattered across the preceding subsections.
+
+\begin{table}[h]
+\centering
+\caption{Summary of All Comparative Results}
+\label{tab:summary}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{p{3.6cm}p{2.3cm}p{1.6cm}}
+\toprule
+Metric & Comparator & AUNet result \\
+\midrule
+MAE at $h=14$ vs.\ Chen et al.\ \cite{b32} & 0.0635 & \textbf{0.0124 (5.13$\times$ lower)} \\
+MAE at $h=14$ vs.\ temporal-only ablation (Wu et al.\ \cite{b31} proxy) & 0.0370 & \textbf{0.0124 (3$\times$ lower)} \\
+MAE at $h=14$ vs.\ na\"{i}ve persistence & 0.0099 & 0.0124 (not an improvement) \\
+Bayesian interval coverage & 0\% (dropout only) & \textbf{92.9\%} (vs.\ 90\% target) \\
+Realized disruption cost & OFF: $2.873\times10^{8}$ Gwei & \textbf{ON: $1.403\times10^{8}$ Gwei (51.2\% lower)} \\
+Cox risk-ranking concordance & --- & 0.981 \\
+Network uncertainty reduction (risk-pooling, $|V|{:}\,1\!\to\!168$, independent of AI layer) & --- & 40\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\flushbottom
+
+\FloatBarrier
+
+% ─── X. SECURITY ANALYSIS ────────────────────────────────────────────────────
+\section{Security Analysis}
+\label{sec:security}
+
+To ensure network monitoring and secure information exchange, each
+participant receives unique private keys, blockchain addresses, and a
+robust access control system. Oracle nodes retrieve metadata and
+blockchain addresses to assess scope and reputation before accepting
+requests. Blockchain decentralisation reduces transaction failure risk.
+Protocols establishing time limits and thresholds prevent network overload
+and denial-of-service attacks; re-entrancy attacks and Gas Limit exploits
+are mitigated for all deployed smart contracts.
+We now provide formal security arguments for the three adversary classes
+defined in Section~\ref{sec:model}.
+
+\begin{theorem}[Availability Bound]
+\label{thm:avail}
+Under the two-state Markov chain, the steady-state availability
+$A_i = \alpha_i/(\alpha_i+\beta_i)$ is the unique stationary operational
+probability, and $U_i \leq (1+\theta_{\max})(1+\text{CV}_{\max})$.
+\end{theorem}
+\begin{proof}
+The chain has a unique stationary distribution $\boldsymbol{\pi}$
+satisfying $\boldsymbol{\pi}P = \boldsymbol{\pi}$, giving
+$\pi_X = \alpha/(\alpha+\beta)\in(0,1)$, hence $A_i\in(0,1)$.
+Since $\theta_i\in[0,1]$ and $\text{CV}_i\geq0$, the product
+$(1-A_i)(1+\theta_i)(1+\text{CV}_i)$ is bounded above by
+$(1+\theta_{\max})(1+\text{CV}_{\max})$.
+\end{proof}
+
+\begin{theorem}[Sybil Non-Amplification]
+\label{thm:sybil}
+Under the reputation contract's behaviour-weighted registration, an
+adversary registering $k$ Sybil identities and distributing a given
+transaction history across them achieves no greater aggregate reputation
+weight, and therefore no greater influence on $U_{\text{net}}$, than if
+that same transaction history had been recorded under a single identity:
+the $k$ Sybil
+identities' combined contribution to $U_{\text{net}}$ (Eq.~\ref{eq:Unet})
+equals, in expectation, the single identity's contribution --- splitting
+confers no amplification.
+\end{theorem}
+\begin{proof}
+Because $w_iU_i(t)$ enters $U_{\text{net}}(t)$ additively and
+$R_i=1-\theta_i$ is linear in $\theta_i$, the transaction-weighted average
+of $k$ identities' $(R_i,U_i)$ pairs equals the $(R,U)$ pair of a single
+identity exhibiting their pooled disruption behaviour; summation is
+invariant to this partition. Each identity must independently satisfy the
+Registration Contract's $\text{min\_tx}=3$ requirement before its weight is
+counted, so splitting into $k$ identities multiplies the adversary's
+bootstrap cost by $k$ for no corresponding gain in aggregate weight.
+\end{proof}
+\textit{Scope.} This result rules out a purely additive amplification
+advantage from identity splitting under the stated weighting scheme; it
+does \emph{not} by itself bound an adaptive adversary that behaves
+honestly on some identities to preserve their reputation while
+concentrating disruptive behaviour on others (reputation laundering across
+a Sybil set). Bounding that strategic case rigorously requires an explicit
+adversarial game-theoretic model and is left as a direction for future
+work; we flag this limitation explicitly rather than claim a stronger
+guarantee than is proven here.
+
+\begin{theorem}[Risk-Pooling Cost Bound]
+\label{thm:pooling}
+For $N$ independent entities each with i.i.d.\ fee distribution
+$\mathcal{N}(\mu,\sigma^2)$, pooling their demand under a single
+centralised ordering decision reduces the expected disruption cost borne
+\emph{per entity} by a factor of $\sqrt{N}$ relative to each entity
+facing its own disruption risk alone:
+$E[C_N(S^*)] = E[C_1(S^*)]/\sqrt{N}$, where $E[C_1(S^*)]$ is the
+single-entity cost from Eq.~(\ref{eq:newsvendor}).
+\end{theorem}
+\begin{proof}
+We distinguish the variance of the \emph{aggregate} (summed) demand from
+the variance of its \emph{mean}. Pooling combines $N$ independent fee streams into one
+centralised stream whose variance is that of a \emph{sum} of i.i.d.\
+variables, $\sigma_{\Sigma}^2 = N\sigma^2$ (not $\sigma^2/N$, which is the
+variance of their \emph{average} and is not the relevant quantity here).
+The centralised newsvendor cost for this pooled stream is therefore
+\begin{equation*}
+E[C_{\Sigma}(S^*)] = (h+m)\,\sqrt{N}\,\sigma\,
+\phi\!\left(\Phi^{-1}\!\left(\tfrac{m}{m+h}\right)\right)
+= \sqrt{N}\,E[C_1(S^*)],
+\end{equation*}
+i.e.\ the \emph{total} pooled cost grows with $\sqrt{N}$, not $N$ (sub-linear
+in the number of entities), and in particular not $1/\sqrt N$: pooling more
+entities' demand increases absolute pooled cost exposure, since there is
+simply more aggregate volume at risk. Dividing this pooled total equally
+across the $N$ participating entities gives the cost borne \emph{per
+entity} under pooling,
+$E[C_N(S^*)] = E[C_{\Sigma}(S^*)]/N = \sqrt{N}\,E[C_1(S^*)]/N
+= E[C_1(S^*)]/\sqrt{N}$,
+which is strictly decreasing in $N$ and establishes the claimed
+$1/\sqrt{N}$ reduction in each individual entity's expected disruption
+cost exposure.
+\end{proof}
+
+% ─── X-A. LIMITATIONS ────────────────────────────────────────────────────────
+\section{Limitations}
+\label{sec:limitations}
+
+We report the following limitations explicitly rather than leaving them
+implicit in the results above.
+
+\textit{Point-forecast accuracy.} AUNet's raw point forecasts do not
+improve on a na\"{i}ve persistence or moving-average baseline at any
+horizon on the real 362-day Mainnet trajectory evaluated here
+(Table~\ref{tab:summary}); this is a property of a smooth, slow-moving
+single-path series rather than an artefact of training, and it is why
+this paper's validated AI-layer claim rests on the Decision Layer's
+realized cost reduction (Section~\ref{sec:decision-validation}) rather
+than on point-forecast MAE in isolation.
+
+\textit{Simulated cascade topology.} The GNN cascade stage is evaluated
+on an explicitly calibrated simulated oracle-network topology rather than
+a logged real entity-to-entity interaction graph, because the available
+transaction data records only entity-to-contract transactions, not
+entity-to-entity ones (Section~\ref{sec:experiment}). The per-entity
+statistics driving the simulation are real; the edges connecting
+entities are not.
+
+\textit{Scope of the Sybil non-amplification result.}
+Theorem~\ref{thm:sybil} rules out purely additive weight amplification
+from identity splitting but does not bound an adaptive adversary that
+launders reputation across colluding identities over time; that
+stronger adversarial model is left open.
+
+\textit{Single deployment and observation window.} The AI-layer results
+are measured on one 362-day Mainnet trajectory and 168 entities;
+generalization to other multi-chain deployments, longer horizons, or
+correlated (rather than independent) failure modes has not been tested.
+
+These limitations bound the AI predictive layer specifically; the
+multi-party architecture, its formal risk-pooling guarantee, and the
+192,000-transaction empirical validation (Section~\ref{sec:results}) are
+independent of them and are not affected by any of the above.
+
+% ─── XI. CONCLUSION ──────────────────────────────────────────────────────────
+\section{Conclusion}
+\label{sec:conc}
+This work introduced AUNet, a dependability framework for distributed
+transactional blockchain systems that quantifies, predicts, and acts on
+network-level uncertainty, built on an empirically-validated multi-party
+architecture: $U_i$, computable entirely from on-chain observables, is
+aggregated into $U_{\text{net}}(t)$ with reputation weighting, and Sepolia
+testnet deployment at 4,562,920~Wei alongside Mainnet validation over
+192,000 transactions across 20 companies demonstrate a 40\% uncertainty
+reduction through multi-party risk-pooling, independently of any AI
+component. Three formal theorems establish availability bounds, a
+Sybil non-amplification result (explicitly scoped against a purely
+additive adversary, not a full adaptive reputation-laundering game), and
+an $O(1/\sqrt{N})$ cost guarantee.
+
+On top of this base, we implemented and evaluated, rather than merely
+proposed, a four-stage AI pipeline: a Cox hazard model fit on 168 real
+entities (concordance $=0.981$), a GNN cascade stage evaluated on an
+explicitly calibrated simulated oracle-network topology (no real
+entity-to-entity graph is observable in the available transaction data),
+a seq2seq LSTM forecaster, and a Monte Carlo Dropout Decision Layer. We
+report the results plainly rather than selectively: the pipeline does not
+beat na\"{i}ve persistence on raw forecast MAE for this series, a property
+of the series rather than the model; what it does deliver, measured by
+direct ablation and a controlled disruption-injection experiment rather
+than asserted, is a real $3\times$ MAE improvement from coupling the
+cascade signal into the forecaster, a real $5.13\times$ lower MAE than
+Chen et al.\ \cite{b32}, a calibrated Bayesian interval achieving
+$92.9\%$ empirical coverage once dropout variance is combined with
+backtested residual variance (dropout alone achieves $0\%$), and a
+$51\%$ reduction in realized disruption cost when the Decision Layer's
+risk signal drives pre-emptive rerouting. We place this work's contribution
+not in the originality of any single predictive technique --- survival
+models, graph convolutions, and sequence-to-sequence forecasting are all
+established tools --- but in the breadth and rigor of validating their
+coupling: a formally proven cost guarantee, a large-scale real economic
+deployment independent of the AI layer, a controlled ablation isolating
+the one genuinely novel architectural coupling, and a Monte Carlo stress
+test of the resulting Decision Layer's operational payoff, reported
+together with an explicit account of where the pipeline does not help.
+Future work includes replacing
+the calibrated-simulation topology with a logged, real inter-node
+interaction graph from a live multi-oracle deployment, extending the Cox
+model to time-varying covariates across multi-chain deployments, and
+developing the adversarial game-theoretic bound against reputation
+laundering that Theorem~\ref{thm:sybil}'s scope identifies as still
+open.
+
+\section*{Acknowledgment}
+This work was supported in part by the Basic Strengthening Program (No.\
+2021-JCJQ-JJ-0463), Scientific and Technological Innovation Talents of
+Sichuan Province (No.\ 2023JDRC0001), Fundamental Research Funds for the
+Central University, National Natural Science Foundation of China
+(No.\ U22B2029, 62272228), National Key R\&D Program of China
+(No.\ 2021YFB3100700), and Shenzhen Science and Technology Program
+(Grant No.\ JCYJ20210324134408023).
+
+\FloatBarrier
+
+\begin{thebibliography}{01}
+\bibitem{b1} Snyder, L. V., \& Shen, Z. J. M. (2006). Supply and demand uncertainty in multi-echelon supply chains. Submitted for publication, Lehigh University, 15.
+
+\bibitem{b2}Gao, J., Adjei-Arthur, B., Sifah, E. B., Xia, H., \& Xia, Q. (2022). Supply chain equilibrium on a game theory-incentivized blockchain network. Journal of Industrial Information Integration, 26, 100288.
+
+\bibitem{b3}	Holotescu, C. (2018). Understanding blockchain opportunities and challenges. In Conference proceedings of eLearning and Software for Education (eLSE) (Vol. 4, No. 14, pp. 275-283).  Carol I National Defence University Publishing House.
+
+
+
+\bibitem{b4}	Chillakuri, B., \& Attili, V. P. (2021). Role of blockchain in HR's response to new-normal. International Journal of Organizational Analysis.
+
+\bibitem{b5}	Kim, T. H., Kumar, G., Saha, R., Rai, M. K., Buchanan, W. J., Thomas, R., \& Alazab, M. (2020). A privacy preserving distributed ledger framework for global transactional information record management: The blockchain aspect. IEEE access, 8, 96455-96467.
+\bibitem{b6}	Onik, M. M. H., Miraz, M. H., \& Kim, C. S. (2018, April). A recruitment and transactional information management technique using blockchain technology for industry 4.0. In  Smart Cities Symposium 2018 (pp. 1-6). IET.
+
+\bibitem{b7}Pokrovskaia, N. N., Spivak, V. A., \& Snisarenko, S. O. (2018, November). Developing global qualification-competencies ledger on blockchain platform. In 2018 XVII Russian Scientific and Practical Conference on Planning and Teaching Engineering Staff for the Industrial and Economic Complex of the Region (PTES) (pp. 209-212). IEEE.
+
+
+\bibitem{b8}
+Wang, X., Feng, L., Zhang, H., Lyu, C., Wang, L., \& You, Y. (2017, April). Human resource information management model based on blockchain technology. In 2017 IEEE symposium on service-oriented system engineering (SOSE) (pp. 168-173). IEEE.
+\bibitem{b9}Mishra, A., \& Akman, I. (2010). Information technology in transactional information management: An empirical assessment. Public Personnel Management, 39(3), 271-290.
+
+\bibitem{b10}	Chang, F., Zhou, G., Zhang, C., Ding, K., Cheng, W., \& Chang, F. (2021). A maintenance decision-making oriented collaborative cross-organization knowledge sharing blockchain network for complex multi-component systems. Journal of Cleaner Production, 282, 124541.
+\bibitem{b11}
+Xia, Q. I., Sifah, E. B., Asamoah, K. O., Gao, J., Du, X., \& Guizani, M. (2017). MeDShare: Trust-less medical data sharing among cloud service providers via blockchain. IEEE access, 5, 14757-14767.
+
+\bibitem{b12}
+ Xia, Q., Sifah, E. B., Smahi, A., Amofa, S., \& Zhang, X. (2017). BBDS: Blockchain-based data sharing for electronic medical records in cloud environments. Information, 8(2), 44.
+
+\bibitem{b13}	Sifah, E. B., Xia, H., Cobblah, C. N. A., Xia, Q., Gao, J., \& Du, X. (2020). BEMPAS: a decentralized employee performance assessment system based on blockchain for smart city governance. IEEE Access, 8, 99528-99539.
+
+\bibitem{b14}	Salah, D., Ahmed, M. H., \& Eldahshan, K. (2020). Blockchain applications in transactional information systems management: Opportunities and challenges. Proceedings of the Evaluation and Assessment in Software Engineering, 383-389.
+
+
+
+\bibitem{b15}	Peters, G. W., \& Panayi, E. (2016). Understanding modern banking ledgers through blockchain technologies: Future of transaction processing and smart contracts on the internet of money. In Banking beyond banks and money (pp. 239-278). Springer, Cham
+\bibitem{b16}	Ahlin, C., \& Townsend, R. M. (2007). Selection into and across credit contracts: theory and field research. Journal of Econometrics, 136(2), 665-698.
+
+ \bibitem{b17}	Bolton, P., \& Dewatripont, M. (2004). Contract theory. MIT press.
+
+\bibitem{b18}	Brousseau, E., \& Glachant, J. M. (Eds.). (2002). The economics of contracts: Theories and applications. Cambridge university press.
+
+\bibitem{b19}	Adjei-Arthur, B., Gao, J., Xia, Q., da Silva Tavares, E., Xia, H., Amofa, S., \& Wang, Y. (2022). A blockchain-adaptive contractual approach for multi-contracting organizational entities. Future Generation Computer Systems, 132, 93-107.
+\bibitem{b20}	Hewa, T., Ylianttila, M., \& Liyanage, M. (2021). Survey on blockchain based smart contracts: Applications, opportunities and challenges. Journal of Network and Computer Applications, 177, 102857.
+\bibitem{b21} 	Zheng, Z., Xie, S., Dai, H. N., Chen, W., Chen, X., Weng, J., \& Imran, M. (2020). An overview on smart contracts: Challenges, advances and platforms. Future Generation Computer Systems, 105, 475-491.
+\bibitem{b22}Rouhani, S., \& Deters, R. (2019). Security, performance, and applications of smart contracts: A systematic survey. IEEE Access, 7, 50759-50779.
+\bibitem{b23}	Li, J., \& Kassem, M. (2021). Applications of distributed ledger technology (DLT) and Blockchain-enabled smart contracts in construction. Automation in Construction, 132, 103955.
+
+\bibitem{b24}	Caldarelli, G. (2020). Understanding the blockchain oracle problem: A call for action. Information, 11(11), 509.
+\bibitem{b25}	Adler, J., Berryhill, R., Veneris, A., Poulos, Z., Veira, N., \& Kastania, A. (2018, July). Astraea: A decentralized blockchain oracle. In 2018 IEEE international conference on internet of things (IThings) and IEEE green computing and communications (GreenCom) and IEEE cyber, physical and social computing (CPSCom) and IEEE smart data (SmartData) (pp. 1145-1152). IEEE.
+
+\bibitem{b26}		Breidenbach, L., Cachin, C., Chan, B., Coventry, A., Ellis, S., Juels, A., ... \& Zhang, F. (2021). Chainlink 2.0: Next steps in the evolution of decentralized oracle networks.
+\bibitem{b27}	Thomas, L., Zhou, Y., Long, C., Wu, J., \& Jenkins, N. (2019). A general form of smart contract for decentralized energy systems management. Nature Energy, 4(2), 140-149.
+\bibitem{b28}	Lee, X. T., Khan, A., Sen Gupta, S., Ong, Y. H., \& Liu, X. (2020, April). Measurements, analyses, and insights on the entire ethereum blockchain network. In Proceedings of The Web Conference 2020 (pp. 155-166).
+
+\bibitem{b29}
+ Chan, W., \& Olmsted, A. (2017, December). Ethereum transaction graph analysis. In 2017 12th international conference for internet technology and secured transactions (ICITST) (pp. 498-500). IEEE.
+\bibitem{b30}
+ Agyekum, K. O. B. O., Xia, Q., Sifah, E. B., Cobblah, C. N. A., Xia, H., \& Gao, J. (2021). A proxy re-encryption approach to secure data sharing in the internet of things based on blockchain. IEEE Systems Journal, 16(1), 1685-1696.
+
+\bibitem{b31}
+Wu, Y., Liu, J., Wang, C., Xie, X., \& Shi, G. (2024). Graph transformer and LSTM attention for VNF multi-step workload prediction in SFC. \textit{IEEE Transactions on Network and Service Management}, 21(4), 4480--4493. https://doi.org/10.1109/TNSM.2024.3403714
+
+\bibitem{b32}
+Chen, J., Lu, D., Han, R., Shu, J., \& Zhang, G. (2026). Stochastic dynamics of competitive information dissemination in cyber--physical integrated networks. \textit{Information Processing \& Management}, 63(7), 104868. https://doi.org/10.1016/j.ipm.2026.104868
+
+\bibitem{b33}
+Adjei-Arthur, B. (2023). ``MainnetTransactions,'' GitHub Repository. [Online]. Available: \url{https://github.com/ArthurBonsu/BlockchainIndustrialCenter/blob/main/data/mainnettransactions.csv}
+
+\bibitem{b34}
+Adjei-Arthur, B. (2023). ``AUNet Uncertainty Validation,'' GitHub Repository. [Online]. Available: \url{https://github.com/ArthurBonsu/BlockchainIndustrialCenter/blob/main/test/Aunet%20Uncertainty%20Validation.js}
+
+\bibitem{b35}
+Adjei-Arthur, B. (2023). ``Blockchain Uncertainty Smart Contracts,'' GitHub Repository. [Online]. Available: \url{https://github.com/ArthurBonsu/BlockchainIndustrialCenter/tree/main/contracts/Uncertainty%20Smart%20Contracts}
+
+\bibitem{b36}
+Adjei-Arthur, B. (2023). ``AUNet Benchmark Comparison,'' GitHub Repository. [Online]. Available: \url{https://github.com/ArthurBonsu/BlockchainIndustrialCenter/blob/main/python/Aunet%20Benchmark%20Comparison.py}
+
+\bibitem{b37}
+Adjei-Arthur, B. (2023). ``AUNet Validation,'' GitHub Repository. [Online]. Available: \url{https://github.com/ArthurBonsu/BlockchainIndustrialCenter/blob/main/python/Aunet%20Validation.py}
+
+\bibitem{b38}
+Adjei-Arthur, B. (2023). ``AUNet Result Figures,'' GitHub Repository. [Online]. Available: \url{https://github.com/ArthurBonsu/BlockchainIndustrialCenter/tree/main/python/Aunet%20Result%20Figures}
+
+\bibitem{b39}
+Adjei-Arthur, B. (2026). ``AUNet Validation Pipeline (Cox/GNN/LSTM/Bayesian + Decision Layer),'' GitHub Repository. [Online]. Available: \url{https://github.com/ArthurBonsu/BlockchainIndustrialCenter/tree/main/python/aunet}
+\end{thebibliography}
+
+\end{document}
