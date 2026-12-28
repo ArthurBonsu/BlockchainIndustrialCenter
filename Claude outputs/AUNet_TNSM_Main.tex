@@ -1437,7 +1437,11 @@ multipliers are direct. Maroudis et al.\ \cite{b41} and Wang \cite{b40}
 were not re-run on AUNet's data or AUNet re-run on theirs; Table~\ref{tab:external}
 instead places each work's own published number next to AUNet's result on
 the closest available dimension, with the comparability of each pair
-stated explicitly rather than implied by the table layout.
+stated explicitly rather than implied by the table layout. Every ratio,
+percentage, and multiplier reported in Table~\ref{tab:external} is
+checked for arithmetic consistency against the inputs above by a
+standalone validation script \cite{b42}, with a corresponding chart
+script \cite{b43} that renders the same comparison.
 
 \begin{table}[h]
 \centering
@@ -1775,6 +1779,12 @@ Wang, Z. (2025). A decentralized oracle network constructed from weighted Schnor
 
 \bibitem{b41}
 Maroudis, A.-C., Theodoropoulos, T., Violos, J., Leivadeas, A., \& Tserpes, K. (2024). Leveraging graph neural networks for SLA violation prediction in cloud computing. \textit{IEEE Transactions on Network and Service Management}, 21(1), 605--615.
+
+\bibitem{b42}
+Adjei-Arthur, B. (2026). ``AUNet Comparison Validation,'' GitHub Repository. [Online]. Available: \url{https://github.com/ArthurBonsu/BlockchainIndustrialCenter/blob/main/python/aunet/aunet_comparison_validation.py}
+
+\bibitem{b43}
+Adjei-Arthur, B. (2026). ``AUNet Comparison Chart,'' GitHub Repository. [Online]. Available: \url{https://github.com/ArthurBonsu/BlockchainIndustrialCenter/blob/main/test/aunet_comparison_chart.js}
 \end{thebibliography}
 
 \end{document}

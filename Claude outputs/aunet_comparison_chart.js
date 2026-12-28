@@ -181,20 +181,46 @@
     });
   }
 
-  // Expose for manual invocation (e.g. from a test harness or a different
-  // page layout) while still auto-running on DOMContentLoaded for the
-  // simple usage case described above.
-  window.AUNetComparisonChart = {
+  var api = {
     buildMaeChart: buildMaeChart,
     buildExternalChart: buildExternalChart,
     MAE: MAE,
     HORIZONS: HORIZONS,
   };
 
+  // Browser usage: this file is meant to be loaded from an HTML page (see
+  // the header comment above) alongside Chart.js and two <canvas> elements.
+  // `window` and `document` only exist there, so both branches below are
+  // guarded -- this file is also valid to run directly under plain Node
+  // (e.g. `node aunet_comparison_chart.js`) for a quick data sanity check,
+  // without a DOM or Chart.js present.
+  if (typeof window !== "undefined") {
+    window.AUNetComparisonChart = api;
+  }
+
   if (typeof document !== "undefined") {
     document.addEventListener("DOMContentLoaded", function () {
       buildMaeChart("mae-chart");
       buildExternalChart("external-chart");
     });
+  } else if (typeof module !== "undefined" && require.main === module) {
+    // Running directly under Node with no DOM (e.g. `node
+    // aunet_comparison_chart.js`): there is no canvas to draw into, so
+    // print the same numbers the charts would plot, as a quick check that
+    // the data this file ships with matches the manuscript's tables.
+    console.log("AUNet Comparison Chart -- data summary (no DOM present, not rendering a chart)");
+    console.log("=".repeat(78));
+    console.log("Table 5 / Figure 7 -- Prediction MAE across horizons:", HORIZONS);
+    Object.keys(MAE).forEach(function (series) {
+      console.log("  " + series + ":", MAE[series]);
+    });
+    console.log();
+    console.log("To actually render the charts, load this file from an HTML page with");
+    console.log("Chart.js and <canvas id=\"mae-chart\">/<canvas id=\"external-chart\"> elements");
+    console.log("(see the header comment at the top of this file).");
+  }
+
+  if (typeof module !== "undefined" && typeof module.exports !== "undefined") {
+    module.exports = api;
   }
 })();
