@@ -1,0 +1,4 @@
+index,pred_HFrEF,pred_HFmrEF,pred_HFpEF
+true_HFrEF,34,2,8
+true_HFmrEF,4,0,0
+true_HFpEF,10,0,2

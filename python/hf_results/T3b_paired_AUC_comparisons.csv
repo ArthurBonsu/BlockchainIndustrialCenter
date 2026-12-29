@@ -1,0 +1,9 @@
+variant,comparison,mean_AUC_diff,diff_CI95,wilcoxon_p(descriptive)
+with EF (11 predictors),Random Forest - Logistic Regression,0.0275,"[-0.0561, 0.0853]",0.0
+with EF (11 predictors),Random Forest - XGBoost,0.0302,"[-0.0071, 0.0810]",0.0
+with EF (11 predictors),Random Forest - LightGBM,0.0335,"[-0.0198, 0.0875]",0.0
+with EF (11 predictors),Random Forest - CatBoost,0.0286,"[-0.0169, 0.0823]",0.0
+without EF (10 predictors),Random Forest - Logistic Regression,0.0186,"[-0.0667, 0.1114]",0.0059
+without EF (10 predictors),Random Forest - XGBoost,0.0258,"[-0.0217, 0.0734]",0.0
+without EF (10 predictors),Random Forest - LightGBM,0.037,"[-0.0221, 0.1026]",0.0
+without EF (10 predictors),Random Forest - CatBoost,0.0096,"[-0.0385, 0.0649]",0.0254

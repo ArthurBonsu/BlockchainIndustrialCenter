@@ -1,0 +1,13 @@
+variant,model,recall_HFrEF,recall_HFmrEF,recall_HFpEF,n_HFrEF_HFmrEF_HFpEF
+without EF (10 predictors),Majority class,1.0,0.0,0.0,219/20/60
+without EF (10 predictors),Logistic Regression,0.322,0.255,0.388,219/20/60
+without EF (10 predictors),Random Forest,0.674,0.125,0.338,219/20/60
+without EF (10 predictors),XGBoost,0.784,0.03,0.292,219/20/60
+without EF (10 predictors),LightGBM,0.675,0.02,0.293,219/20/60
+without EF (10 predictors),CatBoost,0.669,0.045,0.365,219/20/60
+with EF (11 predictors),Majority class,1.0,0.0,0.0,219/20/60
+with EF (11 predictors),Logistic Regression,0.957,0.875,0.903,219/20/60
+with EF (11 predictors),Random Forest,1.0,0.97,1.0,219/20/60
+with EF (11 predictors),XGBoost,1.0,1.0,1.0,219/20/60
+with EF (11 predictors),LightGBM,1.0,1.0,1.0,219/20/60
+with EF (11 predictors),CatBoost,1.0,1.0,1.0,219/20/60

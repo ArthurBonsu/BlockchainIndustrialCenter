@@ -1,0 +1,11 @@
+{
+  "model": "XGBClassifier",
+  "split": "train_test_split(test_size=60, stratify=phenotype, random_state=42)",
+  "train_n": 239,
+  "test_n": 60,
+  "accuracy": 0.6,
+  "macroF1": 0.307,
+  "always_HFrEF_accuracy": 0.733,
+  "always_HFrEF_macroF1": 0.282,
+  "note": "The hold-out is disjoint from the training rows used to fit this model; it is NOT part of the cross-validation tables."
+}

@@ -1,0 +1,11 @@
+variant,model,bin,n,mean_pred,observed,obs_CI95
+with EF (11 predictors),XGBoost,"(0.010599999999999998, 0.0944]",60,0.053,0.133,"[0.07, 0.24]"
+with EF (11 predictors),XGBoost,"(0.0944, 0.183]",60,0.136,0.117,"[0.05, 0.22]"
+with EF (11 predictors),XGBoost,"(0.183, 0.391]",59,0.281,0.271,"[0.17, 0.39]"
+with EF (11 predictors),XGBoost,"(0.391, 0.692]",60,0.539,0.45,"[0.33, 0.58]"
+with EF (11 predictors),XGBoost,"(0.692, 0.969]",60,0.831,0.633,"[0.51, 0.75]"
+without EF (10 predictors),XGBoost,"(0.0155, 0.12]",60,0.072,0.15,"[0.08, 0.26]"
+without EF (10 predictors),XGBoost,"(0.12, 0.239]",60,0.182,0.2,"[0.11, 0.31]"
+without EF (10 predictors),XGBoost,"(0.239, 0.427]",59,0.331,0.254,"[0.16, 0.38]"
+without EF (10 predictors),XGBoost,"(0.427, 0.635]",60,0.521,0.383,"[0.27, 0.51]"
+without EF (10 predictors),XGBoost,"(0.635, 0.971]",60,0.792,0.617,"[0.49, 0.73]"

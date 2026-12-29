@@ -1,0 +1,23 @@
+{
+  "seed": 42,
+  "args": {
+    "csv": "python\\heart_failure_clinical_records_dataset.csv",
+    "out": "python\\hf_results",
+    "repeats": "10",
+    "boot": "2000",
+    "seeds": "10",
+    "quick": "False",
+    "cox": "False"
+  },
+  "python": "3.14.2",
+  "csv_sha256": "839dcfeca48b9b1454ddc3684079db644227f096094ac7f8a2f652596be363ad",
+  "packages": {
+    "numpy": "2.4.2",
+    "pandas": "3.0.3",
+    "scipy": "1.17.1",
+    "sklearn": "1.10.0",
+    "xgboost": "3.5.0",
+    "lightgbm": "4.7.0",
+    "catboost": "1.2.10"
+  }
+}

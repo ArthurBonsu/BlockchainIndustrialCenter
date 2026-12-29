@@ -1,0 +1,24 @@
+task,feature,perm_importance_AUC_drop,SD_over_seeds
+mortality with EF,serum_creatinine,0.0721,0.0115
+mortality with EF,ejection_fraction,0.0671,0.0156
+mortality with EF,age,0.0423,0.0168
+mortality with EF,serum_sodium,0.0022,0.0106
+mortality with EF,sex,0.0022,0.0047
+mortality with EF,smoking,0.002,0.0038
+mortality with EF,creatinine_phosphokinase,0.0011,0.0114
+mortality with EF,diabetes,-0.0004,0.0055
+mortality with EF,anaemia,-0.0004,0.0068
+mortality with EF,high_blood_pressure,-0.0005,0.0046
+mortality with EF,platelets,-0.0021,0.0124
+mortality with EF,(mean pairwise Spearman rho of rankings across seeds),0.573,
+mortality without EF,serum_creatinine,0.1024,0.0237
+mortality without EF,age,0.0291,0.0195
+mortality without EF,creatinine_phosphokinase,0.0157,0.0123
+mortality without EF,serum_sodium,0.0124,0.0214
+mortality without EF,sex,0.0054,0.0048
+mortality without EF,anaemia,0.005,0.0093
+mortality without EF,smoking,0.0016,0.006
+mortality without EF,diabetes,-0.0026,0.0091
+mortality without EF,high_blood_pressure,-0.0027,0.0064
+mortality without EF,platelets,-0.0036,0.0114
+mortality without EF,(mean pairwise Spearman rho of rankings across seeds),0.547,

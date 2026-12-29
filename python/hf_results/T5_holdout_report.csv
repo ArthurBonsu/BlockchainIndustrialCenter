@@ -1,0 +1,4 @@
+class,precision,recall,n
+HFrEF,0.708,0.773,44
+HFmrEF,0.0,0.0,4
+HFpEF,0.2,0.167,12
