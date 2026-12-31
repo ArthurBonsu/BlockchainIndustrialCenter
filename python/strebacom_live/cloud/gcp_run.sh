@@ -11,23 +11,31 @@ ZONES=(us-east1-b us-west1-b europe-west1-b southamerica-east1-b asia-northeast1
 N=${#ZONES[@]}; G="gcloud --project $PROJECT --quiet"; OUT=results_$(date +%Y%m%d_%H%M%S); mkdir -p "$OUT"
 [ -x node ] || chmod +x node
 name() { echo "strebacom-v$1"; }
-cleanup() { echo "Deleting VMs"; for i in $(seq 0 $((N-1))); do $G compute instances delete "$(name $i)" --zone "${ZONES[$i]}" & done; wait || true; echo "Check that none is left:"; $G compute instances list --filter="name~^strebacom-v" || true; }
+cleanup() { echo "Deleting VMs"; for i in $(seq 0 $((N-1))); do [ ! -s "$OUT/zone$i" ] || $G compute instances delete "$(name $i)" --zone "$(cat "$OUT/zone$i")" & done; wait || true; echo "Check that none is left:"; $G compute instances list --filter="name~^strebacom-v" || true; }
 trap cleanup EXIT
 rsh() { $G compute ssh "$(name $1)" --zone "${ZONES[$1]}" --command "$2"; }
-for i in $(seq 0 $((N-1))); do $G compute instances create "$(name $i)" --zone "${ZONES[$i]}" --machine-type "$MACHINE" --image-family debian-12 --image-project debian-cloud --max-run-duration=4h --instance-termination-action=DELETE & done; wait
+# A zone can be out of capacity, so each region's other zones are tried in turn. The zone used is recorded for later steps and for cleanup.
+mk() { local i=$1 r=${ZONES[$1]%-*} z; for z in "${ZONES[$1]}" $r-a $r-b $r-c $r-d; do if $G compute instances create "$(name $i)" --zone "$z" --machine-type "$MACHINE" --image-family debian-12 --image-project debian-cloud --max-run-duration=4h --instance-termination-action=DELETE; then echo "$z" > "$OUT/zone$i"; return 0; fi; done; echo "No capacity in $r"; return 1; }
+for i in $(seq 0 $((N-1))); do mk $i & done; wait
+for i in $(seq 0 $((N-1))); do [ -s "$OUT/zone$i" ] || exit 1; ZONES[$i]=$(cat "$OUT/zone$i"); done
 echo "Waiting for SSH"; sleep 45
 HOSTS=""; for i in $(seq 0 $((N-1))); do ip=$($G compute instances describe "$(name $i)" --zone "${ZONES[$i]}" --format='get(networkInterfaces[0].networkIP)'); HOSTS="${HOSTS:+$HOSTS,}$ip"; $G compute scp node "$(name $i):node" --zone "${ZONES[$i]}"; done
 echo "hosts=$HOSTS zones=${ZONES[*]} machine=$MACHINE rate=$RATE dur=$DUR seeds=$SEEDS" | tee "$OUT/setup.txt"; sha256sum node >> "$OUT/setup.txt"
 echo "from,to,rtt_ms" > "$OUT/rtt.csv"   # measured delays, so that the paper need not assume any
 IFS=, read -ra H <<< "$HOSTS"
 for i in $(seq 0 $((N-1))); do for j in $(seq 0 $((N-1))); do [ $i = $j ] || echo "$i,$j,$(rsh $i "ping -c 5 -q ${H[$j]}" | awk -F/ '/^rtt/{print $5}')" >> "$OUT/rtt.csv"; done; done
-start() { for i in $(seq 0 $((N-1))); do rsh $i "pkill -x node; sleep 1; nohup ./node $1 --id $i --n $N --port $PORT --hosts $HOSTS > node.log 2>&1 &" & done; wait; sleep 8; }
+# Stop every validator before any new one starts. Otherwise a new process can connect to a neighbor's old process and lose that link.
+start() { for i in $(seq 0 $((N-1))); do rsh $i "pkill -x node; true" & done; wait; sleep 2
+  for i in $(seq 0 $((N-1))); do rsh $i "nohup ./node $1 --id $i --n $N --port $PORT --hosts $HOSTS > node.log 2>&1 &" & done; wait; sleep 10; }
+# A run in which payments are missing points to a broken setup, so the script stops instead of recording a false result.
+check() { awk -F, -v f="$1" 'NR>1{n++; if($3!="NaN")c++} END{print f": certified "c+0" of "n; exit (c+0<0.99*n)}' "$1"; }
 for s in $SEEDS; do for c in $(seq 0 $((N-1))); do for p in stream block; do
   f="${p}_client${c}_seed${s}.csv"; echo "== $f"; start $p
   rsh $c "./node client --n $N --port $PORT --hosts $HOSTS --rate $RATE --dur $DUR --drain 5 --seed $s --out $f"
   $G compute scp "$(name $c):$f" "$OUT/$f" --zone "${ZONES[$c]}"
+  check "$OUT/$f"
 done; done; done
 # Crash of validator 0 (the block leader) with the client in region 2
 for s in $SEEDS; do for p in stream block; do f="crash_${p}_seed${s}.csv"; echo "== $f"; start $p; ( sleep 14; rsh 0 "pkill -9 -x node" ) & 
-  rsh 2 "./node client --n $N --port $PORT --hosts $HOSTS --rate $RATE --dur $DUR --drain 8 --seed $s --out $f"; wait $! || true; $G compute scp "$(name 2):$f" "$OUT/$f" --zone "${ZONES[2]}"; done; done
+  rsh 2 "./node client --n $N --port $PORT --hosts $HOSTS --rate $RATE --dur $DUR --drain 8 --seed $s --out $f"; wait $! || true; $G compute scp "$(name 2):$f" "$OUT/$f" --zone "${ZONES[2]}"; check "$OUT/$f"; done; done
 tar czf "$OUT.tar.gz" "$OUT"; echo "Done. Download $OUT.tar.gz (cloudshell download $OUT.tar.gz)."
