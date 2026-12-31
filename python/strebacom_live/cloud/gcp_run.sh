@@ -29,13 +29,11 @@ start() { for i in $(seq 0 $((N-1))); do rsh $i "pkill -x node; true" & done; wa
   for i in $(seq 0 $((N-1))); do rsh $i "nohup ./node $1 --id $i --n $N --port $PORT --hosts $HOSTS > node.log 2>&1 &" & done; wait; sleep 10; }
 # A run in which payments are missing points to a broken setup, so the script stops instead of recording a false result.
 check() { awk -F, -v f="$1" 'NR>1{n++; if($3!="NaN")c++} END{print f": certified "c+0" of "n; exit (c+0<0.99*n)}' "$1"; }
-for s in $SEEDS; do for c in $(seq 0 $((N-1))); do for p in stream block; do
-  f="${p}_client${c}_seed${s}.csv"; echo "== $f"; start $p
-  rsh $c "./node client --n $N --port $PORT --hosts $HOSTS --rate $RATE --dur $DUR --drain 5 --seed $s --out $f"
-  $G compute scp "$(name $c):$f" "$OUT/$f" --zone "${ZONES[$c]}"
-  check "$OUT/$f"
-done; done; done
+# One run: restart all validators, drive the load from server $1, fetch and check the file. Failed attempts are kept as *.failedN and logged.
+once() { start "$3" || true; [ "$4" = 0 ] || ( sleep "$4"; rsh 0 "pkill -9 -x node" ) &
+  rsh $1 "./node client --n $N --port $PORT --hosts $HOSTS --rate $RATE --dur $DUR --drain 8 --seed $5 --out $2" && { wait || true; } && $G compute scp "$(name $1):$2" "$OUT/$2" --zone "${ZONES[$1]}" && check "$OUT/$2"; }
+run() { local k; echo "== $2"; for k in 1 2 3; do if once "$@"; then return 0; fi; wait || true; echo "ATTEMPT $k FAILED: $2"; [ ! -f "$OUT/$2" ] || mv "$OUT/$2" "$OUT/$2.failed$k"; sleep 5; done; exit 1; }
+for s in $SEEDS; do for c in $(seq 0 $((N-1))); do for p in stream block; do run $c "${p}_client${c}_seed$s.csv" $p 0 $s; done; done; done
 # Crash of validator 0 (the block leader) with the client in region 2
-for s in $SEEDS; do for p in stream block; do f="crash_${p}_seed${s}.csv"; echo "== $f"; start $p; ( sleep 14; rsh 0 "pkill -9 -x node" ) & 
-  rsh 2 "./node client --n $N --port $PORT --hosts $HOSTS --rate $RATE --dur $DUR --drain 8 --seed $s --out $f"; wait $! || true; $G compute scp "$(name 2):$f" "$OUT/$f" --zone "${ZONES[2]}"; check "$OUT/$f"; done; done
+for s in $SEEDS; do for p in stream block; do run 2 "crash_${p}_seed$s.csv" $p 14 $s; done; done
 tar czf "$OUT.tar.gz" "$OUT"; echo "Done. Download $OUT.tar.gz (cloudshell download $OUT.tar.gz)."
