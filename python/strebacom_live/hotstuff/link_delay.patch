@@ -1,0 +1,73 @@
+diff --git a/network/src/delay.rs b/network/src/delay.rs
+new file mode 100644
+index 0000000..40cf47c
+--- /dev/null
++++ b/network/src/delay.rs
+@@ -0,0 +1,20 @@
++// Link-delay emulation added for the Strebacom comparison. HS_BASE: first port; node i owns ports BASE+10i..BASE+10i+9.
++// HS_DELAYS: one-way delay in ms from this node to each node. Order is preserved.
++use std::net::SocketAddr;
++use tokio::time::Duration;
++pub fn link_delay(address: &SocketAddr) -> Duration {
++    let base: u16 = match std::env::var("HS_BASE") { Ok(x) => x.parse().unwrap(), Err(_) => return Duration::ZERO };
++    let i = ((address.port() - base) / 10) as usize;
++    let v = std::env::var("HS_DELAYS").unwrap_or_default();
++    let ms: f64 = v.split(',').nth(i).and_then(|x| x.parse().ok()).unwrap_or(0.0);
++    Duration::from_secs_f64(ms / 1000.0)
++}
++pub fn relay<T: Send + 'static>(address: SocketAddr, out: tokio::sync::mpsc::Sender<T>) -> tokio::sync::mpsc::Sender<T> {
++    let d = link_delay(&address);
++    if d == Duration::ZERO { return out; }
++    let (tx, mut rx) = tokio::sync::mpsc::channel::<T>(1_000);
++    let (qtx, mut qrx) = tokio::sync::mpsc::unbounded_channel::<(tokio::time::Instant, T)>();
++    tokio::spawn(async move { while let Some(m) = rx.recv().await { if qtx.send((tokio::time::Instant::now() + d, m)).is_err() { return; } } });
++    tokio::spawn(async move { while let Some((t, m)) = qrx.recv().await { tokio::time::sleep_until(t).await; if out.send(m).await.is_err() { return; } } });
++    tx
++}
+diff --git a/network/src/lib.rs b/network/src/lib.rs
+index b55c173..c7a102f 100644
+--- a/network/src/lib.rs
++++ b/network/src/lib.rs
+@@ -1,4 +1,5 @@
+ // Copyright(C) Facebook, Inc. and its affiliates.
++mod delay;
+ mod error;
+ mod receiver;
+ mod reliable_sender;
+diff --git a/network/src/reliable_sender.rs b/network/src/reliable_sender.rs
+index ed2ab0a..0cd6f45 100644
+--- a/network/src/reliable_sender.rs
++++ b/network/src/reliable_sender.rs
+@@ -53,7 +53,7 @@ impl ReliableSender {
+     fn spawn_connection(address: SocketAddr) -> Sender<InnerMessage> {
+         let (tx, rx) = channel(1_000);
+         Connection::spawn(address, rx);
+-        tx
++        crate::delay::relay(address, tx)
+     }
+ 
+     /// Reliably send a message to a specific address.
+@@ -225,7 +225,9 @@ impl Connection {
+                     match response {
+                         Some(Ok(bytes)) => {
+                             // Notify the handler that the message has been successfully sent.
+-                            let _ = handler.send(bytes.freeze());
++                            let d = crate::delay::link_delay(&self.address);
++                            if d == Duration::ZERO { let _ = handler.send(bytes.freeze()); }
++                            else { let b = bytes.freeze(); tokio::spawn(async move { sleep(d).await; let _ = handler.send(b); }); }
+                         },
+                         _ => {
+                             // Something has gone wrong (either the channel dropped or we failed to read from it).
+diff --git a/network/src/simple_sender.rs b/network/src/simple_sender.rs
+index 9aa3f70..2478615 100644
+--- a/network/src/simple_sender.rs
++++ b/network/src/simple_sender.rs
+@@ -44,7 +44,7 @@ impl SimpleSender {
+     fn spawn_connection(address: SocketAddr) -> Sender<Bytes> {
+         let (tx, rx) = channel(1_000);
+         Connection::spawn(address, rx);
+-        tx
++        crate::delay::relay(address, tx)
+     }
+ 
+     /// Try (best-effort) to send a message to a specific address.

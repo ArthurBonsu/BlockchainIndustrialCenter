@@ -9,6 +9,7 @@ Code and data for "Strebacom: Blockless Stream Consensus with an Evidence-Driven
 | `studies/` | Emulated mode study, quorum bands, rolling-hash and clock tests | `python3 mode_study.py` and so on |
 | `figures/` | Draws the result figures from `results/` | `python3 make_figures.py` |
 | `results/` | Result files behind the tables and figures; `crash_traces/` has the latency of every payment | |
+| `hotstuff/` | Runs a public HotStuff implementation under the same delays and load | see the comments in `hotstuff_bench.py` |
 | `cloud/` | Seven-region Google Cloud run | see the comments in `gcp_run.sh` |
 
 Linux or WSL is needed for the validator experiments. Python needs `cryptography`, `numpy`, `pandas`, `matplotlib`, `tabulate`.
@@ -17,12 +18,14 @@ Linux or WSL is needed for the validator experiments. Python needs `cryptography
 - Attack and fault suite: `attack_suite.csv`
 - Latency against delay, validators, region: `perf_delay.csv`, `perf_size.csv`, `perf_geo.csv`
 - Leader crash: `perf_crash.csv`, `crash_traces/`
+- HotStuff comparison: `hotstuff_delay.csv`, `hotstuff_size.csv`, `hotstuff_geo.csv`, `hotstuff_crash.csv`, `crash_traces/crash_hotstuff_*.csv`; `hotstuff_control_runs.csv` repeats Strebacom and block runs on the same day
 - Load: `perf_sat.csv`, `perf_sat2.csv`
 - Seven cloud regions: `cloud_summary.csv` (one row per run; latencies in ms after a 2 s warm-up; client0 to client6 = US-East, US-West, Belgium, Sao Paulo, Tokyo, Singapore, Johannesburg)
 - Mode study and quorum bands: `mode_study_summary.csv`, `safety_band_table.csv`
 - Rolling hash (L5) and clock test (L4): `loophole_suite_results.md`
 
 ## Notes
+- HotStuff is github.com/asonnino/hotstuff at commit 082d36d with `hotstuff/link_delay.patch` applied, which only adds link delays. A first set of size runs was discarded and repeated: a port conflict had kept one validator from starting in three runs. The bench now stops when a validator is missing.
 - Except for the cloud run, one 2-core machine ran all validators and the client; link delays were emulated by the sender.
 - The published numbers come from a build without the `--hosts` option, which was added afterwards for the cloud run.
 - The evidence-rule fix was made after the Strebacom timing runs. It affects only the checking of equivocation proofs, which those runs do not produce. The attack suite ran on the fixed code.
